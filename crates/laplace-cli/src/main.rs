@@ -7,11 +7,16 @@ use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result, bail};
 use laplace_core::model::Config;
+use laplace_core::surprise::{self, LineScore};
+use laplace_core::tables::COST_SHIFT;
 use laplace_core::{container, synth};
+use serde_json::json;
 
 const USAGE: &str = "usage:
   laplace c <in> <out.ld> [--level 1..3]           compress (levels change table sizes only)
   laplace d <in.ld> <out>                          decompress and verify the CRC-32
+  laplace surprise <in> --out <map.json> [--lines] [--top N] [--level 1..3]
+                                                   bits per byte, per line and the top-N surprising lines
   laplace synth <corpus-dir> <labels-dir>          write the seeded synthetic corpora
   laplace bench <corpus-dir> --out <mbb.json> [--quick | --full]";
 
@@ -143,6 +148,136 @@ fn cmd_d(mut a: Args) -> Result<()> {
     Ok(())
 }
 
+fn bits(q16: u64) -> f64 {
+    q16 as f64 / f64::from(1u32 << COST_SHIFT)
+}
+
+fn round3(x: f64) -> f64 {
+    (x * 1000.0).round() / 1000.0
+}
+
+fn line_json(data: &[u8], l: &LineScore) -> serde_json::Value {
+    let text = String::from_utf8_lossy(&data[l.start..l.start + l.len]);
+    json!({
+        "line": l.index + 1,
+        "bits": round3(bits(l.cost)),
+        "bytes": l.len,
+        "bits_per_byte": round3(bits(l.cost) / l.len.max(1) as f64),
+        "text": text.trim_end_matches('\n'),
+    })
+}
+
+fn parse_level(a: &mut Args) -> Result<u8> {
+    match a.value("--level")? {
+        Some(v) => v
+            .parse::<u8>()
+            .ok()
+            .filter(|l| (1..=3).contains(l))
+            .context("--level must be 1, 2 or 3"),
+        None => Ok(3),
+    }
+}
+
+fn cmd_surprise(mut a: Args) -> Result<()> {
+    let out = PathBuf::from(a.value("--out")?.context("--out <map.json> is required")?);
+    let top_n: usize = a
+        .value("--top")?
+        .map(|v| v.parse())
+        .transpose()?
+        .unwrap_or(20);
+    let level = parse_level(&mut a)?;
+    let lines = a.flag("--lines");
+    let input = PathBuf::from(a.positional("input")?);
+    a.finish()?;
+    let data = read(&input)?;
+    let cfg = Config::new(level);
+    let costs = surprise::byte_costs(&data, cfg);
+    let total: u64 = costs.iter().map(|&c| u64::from(c)).sum();
+    let mut doc = json!({
+        "file": input.display().to_string(),
+        "level": level,
+        "bytes": data.len(),
+        "total_bits": round3(bits(total)),
+        "bits_per_byte": round3(bits(total) / data.len().max(1) as f64),
+        "unit": "bits",
+        "byte_bits": costs.iter().map(|&c| round3(bits(u64::from(c)))).collect::<Vec<_>>(),
+    });
+    if lines {
+        let scores = surprise::line_scores(&data, &costs);
+        let top = surprise::top_lines(&scores, top_n, 8);
+        doc["lines"] = json!({
+            "count": scores.len(),
+            "bits": scores.iter().map(|l| round3(bits(l.cost))).collect::<Vec<_>>(),
+            "top": top.iter().map(|l| line_json(&data, l)).collect::<Vec<_>>(),
+        });
+        eprintln!(
+            "the daemon found these (top {} of {} lines by bits per byte):",
+            top.len(),
+            scores.len()
+        );
+        for l in top.iter().take(10) {
+            let j = line_json(&data, l);
+            eprintln!(
+                "  {:>6}  {:>6.2} bpb  {}",
+                l.index + 1,
+                j["bits_per_byte"],
+                j["text"].as_str().unwrap_or("")
+            );
+        }
+    }
+    write(
+        &out,
+        format!("{}\n", serde_json::to_string(&doc)?).as_bytes(),
+    )?;
+    eprintln!(
+        "{}: {} bytes, {:.4} bits per byte -> {}",
+        input.display(),
+        data.len(),
+        bits(total) / data.len().max(1) as f64,
+        out.display()
+    );
+    Ok(())
+}
+
+/// Precision@k of the surprise ranking for every corpus file that has a label file.
+fn anomaly_section(dir: &Path, inputs: &[bench::Input]) -> Result<serde_json::Value> {
+    let labels = dir.join("../labels");
+    let mut out = Vec::new();
+    for input in inputs {
+        let stem = input
+            .name
+            .rsplit_once('.')
+            .map_or(input.name.as_str(), |(s, _)| s);
+        let path = labels.join(format!("{stem}.anomalies.txt"));
+        if !path.exists() {
+            continue;
+        }
+        let mut anomalies: Vec<usize> = fs::read_to_string(&path)?
+            .lines()
+            .filter(|l| !l.trim().is_empty())
+            .map(|l| l.trim().parse::<usize>())
+            .collect::<Result<_, _>>()?;
+        anomalies.sort_unstable();
+        let costs = surprise::byte_costs(&input.data, Config::default());
+        let lines = surprise::line_scores(&input.data, &costs);
+        // Only labels inside the (possibly truncated) input count.
+        anomalies.retain(|&n| n <= lines.len());
+        let mut at = serde_json::Map::new();
+        for k in [10usize, 20, 40] {
+            let (hits, used) = surprise::precision_at(&lines, &anomalies, k);
+            at.insert(k.to_string(), json!({ "hits": hits, "k": used, "precision": round3(hits as f64 / used.max(1) as f64) }));
+        }
+        out.push(json!({
+            "file": input.name,
+            "lines": lines.len(),
+            "labelled_anomalies": anomalies.len(),
+            "ranking": "lines by bits per byte under the online model, measured before each line updates it",
+            "precision_at": at,
+        }));
+    }
+    Ok(serde_json::Value::Array(out))
+}
+
 fn cmd_bench(mut a: Args) -> Result<()> {
     let dir = PathBuf::from(a.positional("corpus dir")?);
     let out = PathBuf::from(
@@ -175,7 +310,7 @@ fn cmd_bench(mut a: Args) -> Result<()> {
                 dir.display(),
                 out.display()
             ),
-            extra: Vec::new(),
+            extra: vec![("anomaly_detection", anomaly_section(&dir, &inputs)?)],
         },
     )?;
     write(
@@ -196,6 +331,7 @@ fn main() -> Result<()> {
     match cmd.as_str() {
         "c" => cmd_c(args),
         "d" => cmd_d(args),
+        "surprise" => cmd_surprise(args),
         "synth" => cmd_synth(args),
         "bench" => cmd_bench(args),
         "-h" | "--help" | "help" => {

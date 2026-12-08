@@ -17,5 +17,6 @@ pub mod container;
 pub mod counter;
 pub mod crc;
 pub mod model;
+pub mod surprise;
 pub mod synth;
 pub mod tables;

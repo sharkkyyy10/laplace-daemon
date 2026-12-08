@@ -173,5 +173,30 @@
         }
       }
     }
+  ],
+  "anomaly_detection": [
+    {
+      "file": "synthetic-app.log",
+      "lines": 7000,
+      "labelled_anomalies": 40,
+      "ranking": "lines by bits per byte under the online model, measured before each line updates it",
+      "precision_at": {
+        "10": {
+          "hits": 8,
+          "k": 10,
+          "precision": 0.8
+        },
+        "20": {
+          "hits": 14,
+          "k": 20,
+          "precision": 0.7
+        },
+        "40": {
+          "hits": 24,
+          "k": 40,
+          "precision": 0.6
+        }
+      }
+    }
   ]
 }
