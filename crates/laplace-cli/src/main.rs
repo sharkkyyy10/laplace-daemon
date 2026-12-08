@@ -6,7 +6,8 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result, bail};
-use laplace_core::synth;
+use laplace_core::model::Config;
+use laplace_core::{codec, synth};
 
 const USAGE: &str = "usage:
   laplace synth <corpus-dir> <labels-dir>          write the seeded synthetic corpora
@@ -82,8 +83,19 @@ fn cmd_synth(mut a: Args) -> Result<()> {
     Ok(())
 }
 
-fn store(data: &[u8]) -> Result<Vec<u8>> {
-    Ok(data.to_vec())
+/// Length-prefixed raw payload; replaced by the `.ld` container once it exists.
+fn ours_compress(data: &[u8]) -> Result<Vec<u8>> {
+    let mut out = (data.len() as u64).to_le_bytes().to_vec();
+    out.extend(codec::encode(data, Config::default()));
+    Ok(out)
+}
+
+fn ours_decompress(packed: &[u8]) -> Result<Vec<u8>> {
+    let (len, payload) = packed.split_at_checked(8).context("truncated payload")?;
+    let mut n = [0u8; 8];
+    n.copy_from_slice(len);
+    let n = usize::try_from(u64::from_le_bytes(n))?;
+    Ok(codec::decode(payload, n, Config::default()))
 }
 
 fn cmd_bench(mut a: Args) -> Result<()> {
@@ -105,8 +117,8 @@ fn cmd_bench(mut a: Args) -> Result<()> {
         bench::BenchArgs {
             ours: bench::Method {
                 name: "ours",
-                compress: store,
-                decompress: store,
+                compress: ours_compress,
+                decompress: ours_decompress,
             },
             task: if quick {
                 "lossless-bundled-corpus-quick"

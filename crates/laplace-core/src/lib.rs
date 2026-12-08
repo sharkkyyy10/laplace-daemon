@@ -10,4 +10,9 @@ extern crate alloc;
 #[cfg(test)]
 extern crate std;
 
+pub mod codec;
+pub mod coder;
+pub mod counter;
+pub mod model;
 pub mod synth;
+pub mod tables;
