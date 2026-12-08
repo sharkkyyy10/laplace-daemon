@@ -1,5 +1,6 @@
 f8826aaf553760d1913b9d93ffd38a284d619af1c33db51ac03ef903d1dd6db9  book-frankenstein.txt  level=3  bytes=109223
 852144b1e6f10d304bc4fd996f6aedd3f527f9f8d2683345f5e6f937e38162b8  book-pride-and-prejudice.txt  level=3  bytes=170801
 013336ad40a7cabdd269c01eb8d6ddd852fc10a697b9f60d226b1e57c6e65c91  book-sherlock-holmes.txt  level=3  bytes=145950
+68e10863517c61263a67130fbca42bcc5de8daec7f405d1f62df66d5f8c32682  source-laplace-core.rs.txt  level=3  bytes=15496
 27ed4b4921ae2ad14964b105ca93954e0543c12a8b1419ec1580594735a99c16  synthetic-app.log  level=3  bytes=48380
 093d9918efd5744e37e7b377a572ba6d642a6c6c8f505122cf6ce5865fc6bdd2  weather-stations.csv  level=3  bytes=19972

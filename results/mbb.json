@@ -10,11 +10,11 @@
       "method": "ours",
       "points": [
         {
-          "budget": 1.5018,
+          "budget": 1.5151,
           "quality": 1.0,
           "ci_low": 1.0,
           "ci_high": 1.0,
-          "n": 5
+          "n": 6
         }
       ]
     },
@@ -22,11 +22,11 @@
       "method": "baseline:gzip-9",
       "points": [
         {
-          "budget": 2.3931,
+          "budget": 2.3954,
           "quality": 1.0,
           "ci_low": 1.0,
           "ci_high": 1.0,
-          "n": 5
+          "n": 6
         }
       ]
     },
@@ -34,11 +34,11 @@
       "method": "baseline:xz-9",
       "points": [
         {
-          "budget": 1.9398,
+          "budget": 1.9489,
           "quality": 1.0,
           "ci_low": 1.0,
           "ci_high": 1.0,
-          "n": 5
+          "n": 6
         }
       ]
     },
@@ -46,11 +46,11 @@
       "method": "baseline:zstd-19",
       "points": [
         {
-          "budget": 1.9868,
+          "budget": 1.9956,
           "quality": 1.0,
           "ci_low": 1.0,
           "ci_high": 1.0,
-          "n": 5
+          "n": 6
         }
       ]
     }
@@ -130,6 +130,28 @@
       }
     },
     {
+      "file": "source-laplace-core.rs.txt",
+      "bytes": 58709,
+      "results": {
+        "ours": {
+          "bytes": 15496,
+          "bits_per_byte": 2.1116
+        },
+        "baseline:gzip-9": {
+          "bytes": 18354,
+          "bits_per_byte": 2.501
+        },
+        "baseline:xz-9": {
+          "bytes": 17292,
+          "bits_per_byte": 2.3563
+        },
+        "baseline:zstd-19": {
+          "bytes": 17522,
+          "bits_per_byte": 2.3876
+        }
+      }
+    },
+    {
       "file": "synthetic-app.log",
       "bytes": 589859,
       "results": {
@@ -195,6 +217,34 @@
           "hits": 24,
           "k": 40,
           "precision": 0.6
+        }
+      }
+    }
+  ],
+  "external": [
+    {
+      "file": "enwik8",
+      "bytes": 100000000,
+      "results": {
+        "ours": {
+          "bytes": 24523366,
+          "bits_per_byte": 1.9619,
+          "seconds": 138.333
+        },
+        "baseline:gzip-9": {
+          "bytes": 36460113,
+          "bits_per_byte": 2.9168,
+          "seconds": 4.75
+        },
+        "baseline:xz-9": {
+          "bytes": 24865244,
+          "bits_per_byte": 1.9892,
+          "seconds": 82.72
+        },
+        "baseline:zstd-19": {
+          "bytes": 26936936,
+          "bits_per_byte": 2.155,
+          "seconds": 50.242
         }
       }
     }

@@ -25,7 +25,7 @@ jobs:
       - run: bash scripts/setup.sh
       - run: bash scripts/check.sh
   determinism:
-    # Builds and tests the integer-only core on every target platform.
+    # Compress the bundled corpus on every platform; the .ld files must be byte-identical.
     strategy:
       fail-fast: false
       matrix:
@@ -36,8 +36,61 @@ jobs:
           - { os: windows-latest, target: windows-x64 }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
-      - run: cargo test -p laplace-core
+      - run: cargo test --release -p laplace-core
+      - name: Compress the corpus
+        run: |
+          cargo build --release -p laplace-cli
+          mkdir -p "ld/${{ matrix.target }}"
+          for f in bench/corpus/*; do
+            ./target/release/laplace c "$f" "ld/${{ matrix.target }}/$(basename "$f").ld"
+          done
+          ./target/release/laplace hash ld/${{ matrix.target }}/*.ld > "ld/${{ matrix.target }}/SHA256"
+          cat "ld/${{ matrix.target }}/SHA256"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ld-${{ matrix.target }}
+          path: ld/${{ matrix.target }}
+
+  determinism-cross:
+    # Every platform decodes every other platform's files, and all hash lists must agree.
+    needs: determinism
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/download-artifact@v4
+        with:
+          path: ld
+          pattern: ld-*
+      - name: Hashes are identical on all platforms
+        run: |
+          ls ld
+          [[ "$(ls -d ld/ld-* | wc -l)" == 4 ]] || { echo "expected 4 platforms"; exit 1; }
+          for d in ld/ld-*; do diff ld/ld-linux-x64/SHA256 "$d/SHA256"; done
+      - name: Decode every platform's files
+        run: |
+          cargo build --release -p laplace-cli
+          for d in ld/ld-*; do
+            for f in "$d"/*.ld; do
+              name="$(basename "$f" .ld)"
+              ./target/release/laplace d "$f" out.bin
+              cmp out.bin "bench/corpus/$name"
+            done
+          done
+          echo "decoded $(ls ld/ld-*/*.ld | wc -l) files from 4 platforms"

@@ -17,8 +17,10 @@ const USAGE: &str = "usage:
   laplace d <in.ld> <out>                          decompress and verify the CRC-32
   laplace surprise <in> --out <map.json> [--lines] [--top N] [--level 1..3]
                                                    bits per byte, per line and the top-N surprising lines
+  laplace hash <file>...                           SHA-256 of each file, one per line
   laplace synth <corpus-dir> <labels-dir>          write the seeded synthetic corpora
-  laplace bench <corpus-dir> --out <mbb.json> [--quick | --full]";
+  laplace bench <corpus-dir> --out <mbb.json> [--quick | --full]
+                                                   --full also benchmarks enwik8 (downloaded to data/)";
 
 /// Minimal argument cursor: positional arguments plus `--flag [value]` options.
 struct Args {
@@ -278,6 +280,65 @@ fn anomaly_section(dir: &Path, inputs: &[bench::Input]) -> Result<serde_json::Va
     Ok(serde_json::Value::Array(out))
 }
 
+fn sha256_hex(data: &[u8]) -> String {
+    use sha2::{Digest, Sha256};
+    Sha256::digest(data)
+        .iter()
+        .map(|b| format!("{b:02x}"))
+        .collect()
+}
+
+fn cmd_hash(a: Args) -> Result<()> {
+    if a.items.is_empty() {
+        bail!("missing files\n{USAGE}");
+    }
+    for f in &a.items {
+        let p = PathBuf::from(f);
+        let name = p
+            .file_name()
+            .map(|n| n.to_string_lossy().into_owned())
+            .unwrap_or_default();
+        println!("{}  {name}", sha256_hex(&read(&p)?));
+    }
+    Ok(())
+}
+
+/// enwik8 (the first 10^8 bytes of an English Wikipedia dump), fetched once into `data/`.
+fn enwik8() -> Result<Option<bench::Input>> {
+    let path = PathBuf::from("data/enwik8");
+    if !path.exists() {
+        fs::create_dir_all("data")?;
+        eprintln!("downloading enwik8 into data/ (about 36 MB)");
+        let ok = std::process::Command::new("curl")
+            .args([
+                "-sSfL",
+                "-o",
+                "data/enwik8.zip",
+                "https://mattmahoney.net/dc/enwik8.zip",
+            ])
+            .status()
+            .map(|s| s.success())
+            .unwrap_or(false)
+            && std::process::Command::new("unzip")
+                .args(["-o", "-q", "data/enwik8.zip", "-d", "data"])
+                .status()
+                .map(|s| s.success())
+                .unwrap_or(false);
+        if !ok {
+            eprintln!("warning: could not fetch enwik8 (needs curl and unzip); skipping it");
+            return Ok(None);
+        }
+    }
+    let data = read(&path)?;
+    if data.len() != 100_000_000 {
+        bail!("data/enwik8 is not the expected 100,000,000 bytes");
+    }
+    Ok(Some(bench::Input {
+        name: "enwik8".into(),
+        data,
+    }))
+}
+
 fn cmd_bench(mut a: Args) -> Result<()> {
     let dir = PathBuf::from(a.positional("corpus dir")?);
     let out = PathBuf::from(
@@ -291,6 +352,11 @@ fn cmd_bench(mut a: Args) -> Result<()> {
         bail!("--quick and --full are exclusive");
     }
     let inputs = bench::load_corpus(&dir, quick)?;
+    let external = if full {
+        enwik8()?.into_iter().collect()
+    } else {
+        Vec::new()
+    };
     let mode = if quick { "--quick" } else { "--full" };
     let doc = bench::run(
         &inputs,
@@ -310,7 +376,10 @@ fn cmd_bench(mut a: Args) -> Result<()> {
                 dir.display(),
                 out.display()
             ),
-            extra: vec![("anomaly_detection", anomaly_section(&dir, &inputs)?)],
+            extra: vec![
+                ("anomaly_detection", anomaly_section(&dir, &inputs)?),
+                ("external", bench::run_external(&external)?),
+            ],
         },
     )?;
     write(
@@ -332,6 +401,7 @@ fn main() -> Result<()> {
         "c" => cmd_c(args),
         "d" => cmd_d(args),
         "surprise" => cmd_surprise(args),
+        "hash" => cmd_hash(args),
         "synth" => cmd_synth(args),
         "bench" => cmd_bench(args),
         "-h" | "--help" | "help" => {

@@ -171,6 +171,48 @@ pub struct BenchArgs<'a> {
     pub extra: Vec<(&'static str, Value)>,
 }
 
+/// Results on external corpora (not part of the aggregate points): per method, compressed
+/// bytes and bits per byte, each round trip verified.
+pub fn run_external(inputs: &[Input]) -> Result<Value> {
+    let mut methods = vec![Method {
+        name: "ours",
+        compress: |d| {
+            Ok(laplace_core::container::compress(
+                d,
+                laplace_core::model::Config::default(),
+            ))
+        },
+        decompress: |d| Ok(laplace_core::container::decompress(d, 1 << 36)?),
+    }];
+    methods.extend(baselines());
+    let mut out = Vec::new();
+    for input in inputs {
+        let mut results = serde_json::Map::new();
+        for m in &methods {
+            let cell = run_cell(m, &input.data)?;
+            if !cell.lossless {
+                bail!("{} did not round-trip {}", m.name, input.name);
+            }
+            let bpb = 8.0 * cell.bytes as f64 / input.data.len().max(1) as f64;
+            eprintln!(
+                "  {:<34} {:<18} {:>9} -> {:>9} bytes  {:.4} bpb  {} ms",
+                input.name,
+                m.name,
+                input.data.len(),
+                cell.bytes,
+                bpb,
+                cell.millis
+            );
+            results.insert(
+                m.name.to_string(),
+                json!({ "bytes": cell.bytes, "bits_per_byte": round4(bpb), "seconds": round4(cell.millis as f64 / 1000.0) }),
+            );
+        }
+        out.push(json!({ "file": input.name, "bytes": input.data.len(), "results": results }));
+    }
+    Ok(Value::Array(out))
+}
+
 /// Run the benchmark and return the MBB document.
 pub fn run(inputs: &[Input], args: BenchArgs<'_>) -> Result<Value> {
     let mut methods = vec![args.ours];
