@@ -1,0 +1,13 @@
+//! Laplace Daemon core: an integer-only context-mixing compressor.
+//!
+//! The crate is `no_std` (with `alloc`) and contains no floating point at all, so the
+//! encoder and decoder make bit-identical predictions on every CPU and on WebAssembly.
+#![no_std]
+#![deny(clippy::float_arithmetic)]
+#![deny(missing_docs)]
+
+extern crate alloc;
+#[cfg(test)]
+extern crate std;
+
+pub mod synth;

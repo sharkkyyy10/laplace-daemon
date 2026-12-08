@@ -1,0 +1,22 @@
+[package]
+name = "laplace-cli"
+description = "The laplace command-line tool."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "laplace"
+path = "src/main.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+laplace-core = { path = "../laplace-core" }
+anyhow = "1"
+flate2 = "1"
+xz2 = "0.1"
+zstd = "0.13"
+serde_json = { version = "1", features = ["preserve_order"] }

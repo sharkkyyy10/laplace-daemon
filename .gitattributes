@@ -1,0 +1,4 @@
+# Corpus files and pinned hashes are byte-exact inputs: never convert line endings.
+bench/** -text
+tests/golden.txt -text
+site/public/data/** -text

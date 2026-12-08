@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "Laplace Daemon: a bit-exact, integer-only predictive compressor with a surprise map"
+type: software
+authors:
+  - alias: sharkkyyy10
+repository-code: "https://github.com/sharkkyyy10/laplace-daemon"
+license: MIT
+version: 0.1.0
+date-released: "2026-12-08"
+keywords:
+  - compression
+  - context mixing
+  - arithmetic coding
+  - anomaly detection
+  - reproducibility
