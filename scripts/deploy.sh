@@ -158,8 +158,9 @@ for _ in $(seq 1 15); do
   sleep 3
 done
 [[ "$ok" == 1 ]] || die "home page did not come up at $URL"
-curl -fsS "$URL/healthz" | grep -qx "ok" || die "/healthz failed"
-curl -fsS -H "Sec-Fetch-Mode: navigate" -H "Accept: text/html" "$URL/__spa/route/check" | grep -q "<title>$DISPLAY_NAME" \
+# grep without -q: with pipefail, grep -q exiting early can fail a passing check (curl gets SIGPIPE)
+curl -fsS "$URL/healthz" | grep -x "ok" >/dev/null || die "/healthz failed"
+curl -fsS -H "Sec-Fetch-Mode: navigate" -H "Accept: text/html" "$URL/__spa/route/check" | grep "<title>$DISPLAY_NAME" >/dev/null \
   || die "SPA route fallback failed"
 for p in $SMOKE_PATHS; do
   size="$(curl -fsS -o /dev/null -w '%{size_download}' "$URL$p")" || die "smoke path $p failed"
@@ -167,7 +168,7 @@ for p in $SMOKE_PATHS; do
   log "ok $p ($size bytes)"
 done
 if [[ -n "$D1_NAME" ]]; then
-  curl -fsS "$URL/api/health" | grep -q '"db":"ok"' || die "/api/health did not report db ok"
+  curl -fsS "$URL/api/health" | grep '"db":"ok"' >/dev/null || die "/api/health did not report db ok"
   log "ok /api/health (database reachable)"
 fi
 
