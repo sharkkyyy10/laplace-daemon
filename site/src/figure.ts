@@ -116,7 +116,18 @@ export async function setupFigure(wasm: LaplaceWasm, golden: Golden): Promise<vo
 
     const lines = scoreLines(bytes, bits);
     if (lines.length >= 20) {
-      const top = topLines(lines, 5);
+      // The model starts cold, so the first tenth of the lines is excluded from the ranking.
+      const warm = Math.floor(lines.length / 10);
+      const top = topLines(
+        lines.filter((l) => l.index >= warm),
+        5,
+      );
+      const note = document.querySelector<HTMLElement>("#found-note");
+      if (note) {
+        note.textContent =
+          `The five lines with the most bits per byte, each measured before it taught the model anything. ` +
+          `The first ${warm} lines are left out: the model starts cold, so everything there is surprising.`;
+      }
       found.replaceChildren(
         ...top.map((l) => {
           const li = document.createElement("li");

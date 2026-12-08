@@ -49,7 +49,7 @@
         </div>
         <div id="found-wrap" hidden>
           <h3>The daemon found these</h3>
-          <p class="note">The five lines with the most bits per byte, each measured before it taught the model anything.</p>
+          <p class="note" id="found-note">The five lines with the most bits per byte, each measured before it taught the model anything.</p>
           <ol id="found" class="found"></ol>
         </div>
       </section>
@@ -73,12 +73,12 @@
           <!-- biome-ignore lint/a11y/noNoninteractiveTabindex: a scrollable region must be reachable by keyboard -->
           <section class="stream" tabindex="0" aria-label="Baseline log">
             <h3>baseline</h3>
-            <ol id="twin-base"></ol>
+            <ol id="twin-base" class="stream-list"></ol>
           </section>
           <!-- biome-ignore lint/a11y/noNoninteractiveTabindex: a scrollable region must be reachable by keyboard -->
           <section class="stream" tabindex="0" aria-label="Canary log, divergent lines highlighted">
             <h3>canary</h3>
-            <ol id="twin-canary"></ol>
+            <ol id="twin-canary" class="stream-list"></ol>
           </section>
         </div>
         <p data-bind="twin">…</p>
