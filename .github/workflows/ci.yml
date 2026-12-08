@@ -81,7 +81,7 @@ jobs:
       - name: Hashes are identical on all platforms
         run: |
           ls ld
-          [[ "$(ls -d ld/ld-* | wc -l)" == 4 ]] || { echo "expected 4 platforms"; exit 1; }
+          (( $(ls -d ld/ld-* | wc -l) == 4 )) || { echo "expected 4 platforms"; exit 1; }
           for d in ld/ld-*; do diff ld/ld-linux-x64/SHA256 "$d/SHA256"; done
       - name: Decode every platform's files
         run: |
