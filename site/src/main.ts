@@ -2,12 +2,26 @@ import "@fontsource/newsreader/400.css";
 import "@fontsource/newsreader/600.css";
 import "@fontsource/ibm-plex-mono/400.css";
 import "./style.css";
-import { type Golden, setupFigure } from "./figure";
+import { type Golden, LEVEL, setupFigure } from "./figure";
 import { dotPlot, type Mbb, paretoChart, resultsTable } from "./lib/chart";
 import { motionPreference } from "./lib/motion";
 import { loadWasm } from "./lib/wasm";
+import { type RetainWasm, setupRetain } from "./retain";
 
 document.documentElement.dataset.motion = motionPreference(window);
+
+interface RetentionRow {
+  kept_ratio: number;
+  params: string;
+  recall: number;
+  anomalies_kept_verbatim: number;
+  labelled_anomalies: number;
+  storage_ratio: number;
+  storage_vs_plain_ld: number;
+  calibrated_budget_for_recall_0_99: number;
+}
+
+const pct = (x: number) => `${(x * 100).toFixed(1).replace(/\.0$/, "")}%`;
 
 interface AnomalyRow {
   file: string;
@@ -34,6 +48,22 @@ async function results(): Promise<void> {
   html("pareto", paretoChart(mbb));
   html("dots", dotPlot(mbb));
   html("table", resultsTable(mbb));
+  const ret = (mbb as Mbb & { retention?: { file: string; settings: RetentionRow[] }[] }).retention?.[0];
+  if (ret) {
+    const row = (ratio: number, params: string) =>
+      ret.settings.find((r) => Math.abs(r.kept_ratio - ratio) < 0.003 && r.params === params);
+    const five = row(0.05, "summary");
+    const cal = ret.settings.find((r) => r.recall >= 0.99 && r.params === "summary");
+    const calExact = ret.settings.find((r) => r.recall >= 0.99 && r.params === "exact");
+    if (five && cal && calExact) {
+      bind(
+        "retention",
+        `Measured on ${ret.file}: keeping ${pct(five.kept_ratio)} of lines keeps ${five.anomalies_kept_verbatim} of ${five.labelled_anomalies} injected anomalies. ` +
+          `Every one of them needs ${pct(cal.calibrated_budget_for_recall_0_99)} of lines (a repeated anomaly stops being surprising), so the default budget is ${pct(cal.kept_ratio)}. ` +
+          `There, summaries shrink the log to ${pct(cal.storage_ratio)} of its size (${pct(cal.storage_vs_plain_ld)} of a plain .ld); exact parameters save almost nothing over a plain .ld (${pct(calExact.storage_vs_plain_ld)}).`,
+      );
+    }
+  }
   const a = mbb.anomaly_detection?.[0];
   if (a) {
     const p = (k: string) => a.precision_at[k];
@@ -52,7 +82,7 @@ async function main(): Promise<void> {
     loadWasm(),
     fetch("/data/golden-hashes.json").then((r) => r.json() as Promise<Golden>),
   ]);
-  await setupFigure(wasm, golden);
+  await Promise.all([setupFigure(wasm, golden), setupRetain(wasm as RetainWasm, LEVEL)]);
   document.documentElement.dataset.ready = "true";
   await resultsDone;
 }

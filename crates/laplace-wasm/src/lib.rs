@@ -3,6 +3,7 @@
 use laplace_core::container;
 use laplace_core::model::Config;
 use laplace_core::surprise;
+use laplace_core::{retain, templates};
 use wasm_bindgen::prelude::{JsError, wasm_bindgen};
 
 /// Largest input the site accepts, in bytes.
@@ -39,4 +40,63 @@ pub fn decompress(ld: &[u8]) -> Result<Vec<u8>, JsError> {
 pub fn byte_costs(data: &[u8], level: u8) -> Result<Vec<u32>, JsError> {
     check(data)?;
     Ok(surprise::byte_costs(data, Config::new(level)))
+}
+
+/// What surprise-gated retention keeps, for the site's demo.
+#[wasm_bindgen]
+pub struct RetainDemo {
+    kept: Vec<u32>,
+    templated: String,
+    /// Bytes of the retained file with exact parameters.
+    pub exact_bytes: usize,
+    /// Bytes of the retained file with parameter summaries.
+    pub summary_bytes: usize,
+    /// Bytes of a plain `.ld` of the whole log.
+    pub plain_bytes: usize,
+    /// Distinct templates among routine lines.
+    pub templates: usize,
+}
+
+#[wasm_bindgen]
+impl RetainDemo {
+    /// 0-based indices of lines kept verbatim.
+    #[wasm_bindgen(getter)]
+    pub fn kept(&self) -> Vec<u32> {
+        self.kept.clone()
+    }
+
+    /// Every line rendered as its template (`<*>` in parameter slots), one per line.
+    #[wasm_bindgen(getter)]
+    pub fn templated(&self) -> String {
+        self.templated.clone()
+    }
+}
+
+/// Run retention on `data` with a budget in basis points (500 = 5%).
+#[wasm_bindgen]
+pub fn retain_demo(data: &[u8], budget_bp: u32, level: u8) -> Result<RetainDemo, JsError> {
+    check(data)?;
+    let config = Config::new(level);
+    let opts = |params| retain::Options {
+        budget_bp,
+        floor_q16: None,
+        params,
+        config,
+    };
+    let (exact, stats) = retain::retain(data, opts(retain::ParamMode::Exact));
+    let (summary, _) = retain::retain(data, opts(retain::ParamMode::Summary));
+    let templated = data
+        .split(|&b| b == b'\n')
+        .take(stats.lines)
+        .map(|line| String::from_utf8_lossy(&templates::parse(line).0.render(&[])).into_owned())
+        .collect::<Vec<_>>()
+        .join("\n");
+    Ok(RetainDemo {
+        kept: stats.kept.iter().map(|&i| i as u32).collect(),
+        templated,
+        exact_bytes: exact.len(),
+        summary_bytes: summary.len(),
+        plain_bytes: container::compress(data, config).len(),
+        templates: stats.templates,
+    })
 }

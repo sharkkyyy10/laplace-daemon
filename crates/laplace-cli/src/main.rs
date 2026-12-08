@@ -7,6 +7,7 @@ use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result, bail};
 use laplace_core::model::Config;
+use laplace_core::retain::{self, ParamMode};
 use laplace_core::surprise::{self, LineScore};
 use laplace_core::tables::COST_SHIFT;
 use laplace_core::{container, synth};
@@ -17,6 +18,10 @@ const USAGE: &str = "usage:
   laplace d <in.ld> <out>                          decompress and verify the CRC-32
   laplace surprise <in> --out <map.json> [--lines] [--top N] [--level 1..3]
                                                    bits per byte, per line and the top-N surprising lines
+  laplace retain <log> --out <retained.ld> [--budget 12%] [--params exact|summary]
+                 [--min-bpb B] [--labels anomalies.txt] [--report report.json]
+                                                   keep surprising lines verbatim, template the rest
+  laplace restore <retained.ld> <out>              rebuild the log from a retained file
   laplace hash <file>...                           SHA-256 of each file, one per line
   laplace synth <corpus-dir> <labels-dir> [--site <data-dir>]
                                                    write the seeded synthetic corpora (and site samples)
@@ -118,13 +123,17 @@ fn site_samples(corpus: &Path, dir: &Path) -> Result<()> {
         .rfind("\n\n")
         .map_or(end, |i| start + i + 1);
     let samples = [
-        ("logs", "logs.txt", logs.text),
+        ("logs", "logs.txt", logs.text.clone()),
         ("book", "book.txt", book[start..end].to_string()),
         ("csv", "csv.txt", synth::csv(9, 400)),
     ];
     let mut golden = serde_json::Map::new();
     for (key, file, text) in samples {
         write(&dir.join("samples").join(file), text.as_bytes())?;
+        if key == "logs" {
+            let labels: String = logs.anomalies.iter().map(|n| format!("{n}\n")).collect();
+            write(&dir.join("samples/logs.anomalies.txt"), labels.as_bytes())?;
+        }
         let ld = container::compress(text.as_bytes(), Config::default());
         golden.insert(
             key.to_string(),
@@ -387,6 +396,167 @@ fn enwik8() -> Result<Option<bench::Input>> {
     }))
 }
 
+fn parse_budget(v: &str) -> Result<u32> {
+    let pct: f64 = v
+        .trim_end_matches('%')
+        .parse()
+        .context("--budget takes a percentage such as 5%")?;
+    if !(0.0..=100.0).contains(&pct) {
+        bail!("--budget must be between 0% and 100%");
+    }
+    Ok((pct * 100.0).round() as u32)
+}
+
+fn read_labels(path: &Path) -> Result<Vec<usize>> {
+    let mut v: Vec<usize> = fs::read_to_string(path)
+        .with_context(|| format!("reading {}", path.display()))?
+        .lines()
+        .filter(|l| !l.trim().is_empty())
+        .map(|l| l.trim().parse::<usize>())
+        .collect::<Result<_, _>>()?;
+    v.sort_unstable();
+    Ok(v)
+}
+
+/// Retention summary as JSON (shared by `retain` and the benchmark).
+fn retain_json(
+    data: &[u8],
+    opts: retain::Options,
+    labels: Option<&[usize]>,
+) -> (Vec<u8>, serde_json::Value) {
+    let (ld, stats) = retain::retain(data, opts);
+    let plain = container::compress(data, opts.config).len();
+    let mut doc = json!({
+        "lines": stats.lines,
+        "kept_lines": stats.kept.len(),
+        "kept_ratio": round4(stats.kept.len() as f64 / stats.lines.max(1) as f64),
+        "budget": round4(f64::from(opts.budget_bp) / 10_000.0),
+        "threshold_bits_per_byte": if stats.threshold_q16 == u64::MAX { serde_json::Value::Null } else { json!(round3(bits(stats.threshold_q16))) },
+        "params": match opts.params { ParamMode::Exact => "exact", ParamMode::Summary => "summary" },
+        "templates": stats.templates,
+        "original_bytes": stats.original_bytes,
+        "retained_bytes": ld.len(),
+        "plain_ld_bytes": plain,
+        "storage_ratio": round4(ld.len() as f64 / stats.original_bytes.max(1) as f64),
+        "storage_vs_plain_ld": round4(ld.len() as f64 / plain.max(1) as f64),
+    });
+    if let Some(anomalies) = labels {
+        let (hits, total) = retain::recall(&stats.kept, anomalies);
+        doc["labelled_anomalies"] = json!(total);
+        doc["anomalies_kept_verbatim"] = json!(hits);
+        doc["recall"] = json!(round4(hits as f64 / total.max(1) as f64));
+        doc["calibrated_budget_for_recall_0_99"] = json!(round4(
+            f64::from(retain::calibrate(data, anomalies, 99, 100, opts.config)) / 10_000.0
+        ));
+    }
+    (ld, doc)
+}
+
+fn round4(x: f64) -> f64 {
+    (x * 10_000.0).round() / 10_000.0
+}
+
+fn cmd_retain(mut a: Args) -> Result<()> {
+    let out = PathBuf::from(
+        a.value("--out")?
+            .context("--out <retained.ld> is required")?,
+    );
+    let budget_bp = match a.value("--budget")? {
+        Some(v) => parse_budget(&v)?,
+        None => retain::CALIBRATED_BUDGET_BP,
+    };
+    let params = match a.value("--params")?.as_deref() {
+        None | Some("exact") => ParamMode::Exact,
+        Some("summary") => ParamMode::Summary,
+        Some(other) => bail!("--params must be exact or summary, not {other}"),
+    };
+    let floor_q16 = a
+        .value("--min-bpb")?
+        .map(|v| {
+            v.parse::<f64>()
+                .map(|b| (b * f64::from(1u32 << COST_SHIFT)) as u64)
+        })
+        .transpose()?;
+    let labels = a.value("--labels")?.map(PathBuf::from);
+    let report = a.value("--report")?.map(PathBuf::from);
+    let level = parse_level(&mut a)?;
+    let input = PathBuf::from(a.positional("input")?);
+    a.finish()?;
+    let data = read(&input)?;
+    let labels = labels.map(|p| read_labels(&p)).transpose()?;
+    let opts = retain::Options {
+        budget_bp,
+        floor_q16,
+        params,
+        config: Config::new(level),
+    };
+    let (ld, doc) = retain_json(&data, opts, labels.as_deref());
+    write(&out, &ld)?;
+    let text = format!("{}\n", serde_json::to_string_pretty(&doc)?);
+    match report {
+        Some(p) => write(&p, text.as_bytes())?,
+        None => print!("{text}"),
+    }
+    eprintln!(
+        "kept {} of {} lines verbatim; {} -> {} bytes",
+        doc["kept_lines"], doc["lines"], doc["original_bytes"], doc["retained_bytes"]
+    );
+    Ok(())
+}
+
+fn cmd_restore(mut a: Args) -> Result<()> {
+    let input = PathBuf::from(a.positional("input")?);
+    let output = PathBuf::from(a.positional("output")?);
+    a.finish()?;
+    let r = retain::restore(&read(&input)?, MAX_OUTPUT)
+        .with_context(|| format!("restoring {}", input.display()))?;
+    write(&output, &r.text)?;
+    eprintln!(
+        "{} -> {}: {} bytes ({})",
+        input.display(),
+        output.display(),
+        r.text.len(),
+        if r.exact {
+            "exact"
+        } else {
+            "approximate: routine lines show templates with <*> slots"
+        }
+    );
+    Ok(())
+}
+
+/// Retention trade-offs on every labelled corpus file.
+fn retention_section(dir: &Path, inputs: &[bench::Input]) -> Result<serde_json::Value> {
+    let mut out = Vec::new();
+    for input in inputs {
+        let stem = input
+            .name
+            .rsplit_once('.')
+            .map_or(input.name.as_str(), |(s, _)| s);
+        let path = dir.join("../labels").join(format!("{stem}.anomalies.txt"));
+        if !path.exists() {
+            continue;
+        }
+        let mut labels = read_labels(&path)?;
+        let n_lines = input.data.split(|&b| b == b'\n').count();
+        labels.retain(|&l| l < n_lines);
+        let mut rows = Vec::new();
+        for bp in [300u32, 500, retain::CALIBRATED_BUDGET_BP] {
+            for params in [ParamMode::Exact, ParamMode::Summary] {
+                let opts = retain::Options {
+                    budget_bp: bp,
+                    floor_q16: None,
+                    params,
+                    config: Config::default(),
+                };
+                rows.push(retain_json(&input.data, opts, Some(&labels)).1);
+            }
+        }
+        out.push(json!({ "file": input.name, "settings": rows }));
+    }
+    Ok(serde_json::Value::Array(out))
+}
+
 fn cmd_bench(mut a: Args) -> Result<()> {
     let dir = PathBuf::from(a.positional("corpus dir")?);
     let out = PathBuf::from(
@@ -426,6 +596,7 @@ fn cmd_bench(mut a: Args) -> Result<()> {
             ),
             extra: vec![
                 ("anomaly_detection", anomaly_section(&dir, &inputs)?),
+                ("retention", retention_section(&dir, &inputs)?),
                 ("external", bench::run_external(&external)?),
             ],
         },
@@ -450,6 +621,8 @@ fn main() -> Result<()> {
         "d" => cmd_d(args),
         "surprise" => cmd_surprise(args),
         "hash" => cmd_hash(args),
+        "retain" => cmd_retain(args),
+        "restore" => cmd_restore(args),
         "synth" => cmd_synth(args),
         "bench" => cmd_bench(args),
         "-h" | "--help" | "help" => {

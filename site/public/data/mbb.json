@@ -221,6 +221,121 @@
       }
     }
   ],
+  "retention": [
+    {
+      "file": "synthetic-app.log",
+      "settings": [
+        {
+          "lines": 7000,
+          "kept_lines": 210,
+          "kept_ratio": 0.03,
+          "budget": 0.03,
+          "threshold_bits_per_byte": 1.006,
+          "params": "exact",
+          "templates": 25,
+          "original_bytes": 589859,
+          "retained_bytes": 45311,
+          "plain_ld_bytes": 48380,
+          "storage_ratio": 0.0768,
+          "storage_vs_plain_ld": 0.9366,
+          "labelled_anomalies": 40,
+          "anomalies_kept_verbatim": 36,
+          "recall": 0.9,
+          "calibrated_budget_for_recall_0_99": 0.1144
+        },
+        {
+          "lines": 7000,
+          "kept_lines": 210,
+          "kept_ratio": 0.03,
+          "budget": 0.03,
+          "threshold_bits_per_byte": 1.006,
+          "params": "summary",
+          "templates": 25,
+          "original_bytes": 589859,
+          "retained_bytes": 8694,
+          "plain_ld_bytes": 48380,
+          "storage_ratio": 0.0147,
+          "storage_vs_plain_ld": 0.1797,
+          "labelled_anomalies": 40,
+          "anomalies_kept_verbatim": 36,
+          "recall": 0.9,
+          "calibrated_budget_for_recall_0_99": 0.1144
+        },
+        {
+          "lines": 7000,
+          "kept_lines": 350,
+          "kept_ratio": 0.05,
+          "budget": 0.05,
+          "threshold_bits_per_byte": 0.942,
+          "params": "exact",
+          "templates": 24,
+          "original_bytes": 589859,
+          "retained_bytes": 46115,
+          "plain_ld_bytes": 48380,
+          "storage_ratio": 0.0782,
+          "storage_vs_plain_ld": 0.9532,
+          "labelled_anomalies": 40,
+          "anomalies_kept_verbatim": 37,
+          "recall": 0.925,
+          "calibrated_budget_for_recall_0_99": 0.1144
+        },
+        {
+          "lines": 7000,
+          "kept_lines": 350,
+          "kept_ratio": 0.05,
+          "budget": 0.05,
+          "threshold_bits_per_byte": 0.942,
+          "params": "summary",
+          "templates": 24,
+          "original_bytes": 589859,
+          "retained_bytes": 10505,
+          "plain_ld_bytes": 48380,
+          "storage_ratio": 0.0178,
+          "storage_vs_plain_ld": 0.2171,
+          "labelled_anomalies": 40,
+          "anomalies_kept_verbatim": 37,
+          "recall": 0.925,
+          "calibrated_budget_for_recall_0_99": 0.1144
+        },
+        {
+          "lines": 7000,
+          "kept_lines": 840,
+          "kept_ratio": 0.12,
+          "budget": 0.12,
+          "threshold_bits_per_byte": 0.861,
+          "params": "exact",
+          "templates": 22,
+          "original_bytes": 589859,
+          "retained_bytes": 48129,
+          "plain_ld_bytes": 48380,
+          "storage_ratio": 0.0816,
+          "storage_vs_plain_ld": 0.9948,
+          "labelled_anomalies": 40,
+          "anomalies_kept_verbatim": 40,
+          "recall": 1.0,
+          "calibrated_budget_for_recall_0_99": 0.1144
+        },
+        {
+          "lines": 7000,
+          "kept_lines": 840,
+          "kept_ratio": 0.12,
+          "budget": 0.12,
+          "threshold_bits_per_byte": 0.861,
+          "params": "summary",
+          "templates": 22,
+          "original_bytes": 589859,
+          "retained_bytes": 16246,
+          "plain_ld_bytes": 48380,
+          "storage_ratio": 0.0275,
+          "storage_vs_plain_ld": 0.3358,
+          "labelled_anomalies": 40,
+          "anomalies_kept_verbatim": 40,
+          "recall": 1.0,
+          "calibrated_budget_for_recall_0_99": 0.1144
+        }
+      ]
+    }
+  ],
   "external": [
     {
       "file": "enwik8",
@@ -229,22 +344,22 @@
         "ours": {
           "bytes": 24523366,
           "bits_per_byte": 1.9619,
-          "seconds": 138.333
+          "seconds": 128.206
         },
         "baseline:gzip-9": {
           "bytes": 36460113,
           "bits_per_byte": 2.9168,
-          "seconds": 4.75
+          "seconds": 4.615
         },
         "baseline:xz-9": {
           "bytes": 24865244,
           "bits_per_byte": 1.9892,
-          "seconds": 82.72
+          "seconds": 78.31
         },
         "baseline:zstd-19": {
           "bytes": 26936936,
           "bits_per_byte": 2.155,
-          "seconds": 50.242
+          "seconds": 51.51
         }
       }
     }

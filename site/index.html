@@ -54,6 +54,17 @@
         </div>
       </section>
 
+      <section id="retain" aria-labelledby="retain-h">
+        <h2 id="retain-h">Surprise-gated retention</h2>
+        <p><code>laplace retain</code> keeps every line whose surprise is in the top tail verbatim and replaces the rest with a template id plus parameters, stored column by column inside a normal <code>.ld</code> file. Parameters are kept exactly (restore is byte-for-byte) or as per-column summaries (restore shows the template). Move the budget and watch which lines survive.</p>
+        <label for="budget" class="label">Budget: <output id="budget-out" for="budget">12%</output> of lines kept verbatim</label>
+        <input type="range" id="budget" min="1" max="30" step="1" value="12" />
+        <p class="stat" id="retain-stat" aria-live="polite"></p>
+        <!-- biome-ignore lint/a11y/noNoninteractiveTabindex: a scrollable region must be reachable by keyboard -->
+        <section id="ticker" class="ticker" tabindex="0" aria-label="The log, with kept lines highlighted"><ol id="ticker-lines"></ol></section>
+        <p data-bind="retention">…</p>
+      </section>
+
       <section aria-labelledby="abstract-h">
         <h2 id="abstract-h">Abstract</h2>
         <p>A predictor estimates every next bit; arithmetic coding then pays −log₂&nbsp;p bits for what actually happens, so the file size approaches the model's cross-entropy. It never beats the entropy of the source. Laplace Daemon is a small context-mixing compressor built for two other properties. It is integer-only, so a file decodes identically on x86, ARM and WebAssembly, which continuous integration checks on four platforms. And its per-byte costs form a surprise map: in logs, the expensive lines are the unusual ones. On the bundled corpus it uses <strong data-bind="ours-bpb">…</strong> bits per byte against <strong data-bind="xz-bpb">…</strong> for xz&nbsp;-9.</p>

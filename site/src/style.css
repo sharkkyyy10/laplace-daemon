@@ -342,3 +342,56 @@ footer {
     font-size: var(--step-4);
   }
 }
+
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent-ink);
+}
+.ticker {
+  height: 320px;
+  overflow-y: auto;
+  background: #fff;
+  border: 1px solid var(--grid);
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  line-height: 1.6;
+}
+.ticker ol {
+  list-style: none;
+  margin: 0;
+  padding: 8px 16px;
+}
+.ticker li {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.ticker .routine {
+  color: var(--muted);
+}
+.ticker .kept {
+  background: rgb(176 137 0 / 0.55);
+  color: var(--graphite);
+}
+.ticker .flag {
+  font-weight: 700;
+  color: var(--graphite);
+}
+html[data-motion="on"] .ticker {
+  overflow: hidden;
+}
+html[data-motion="on"] .ticker ol {
+  animation: scroll-log 90s linear infinite;
+}
+html[data-motion="on"] .ticker:hover ol,
+html[data-motion="on"] .ticker:focus ol {
+  animation-play-state: paused;
+}
+@keyframes scroll-log {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(calc(320px - var(--ticker-h, 320px)));
+  }
+}

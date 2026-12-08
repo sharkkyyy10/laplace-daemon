@@ -17,6 +17,8 @@ pub mod container;
 pub mod counter;
 pub mod crc;
 pub mod model;
+pub mod retain;
 pub mod surprise;
 pub mod synth;
 pub mod tables;
+pub mod templates;
