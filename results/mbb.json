@@ -10,7 +10,7 @@
       "method": "ours",
       "points": [
         {
-          "budget": 1.5279,
+          "budget": 1.5018,
           "quality": 1.0,
           "ci_low": 1.0,
           "ci_high": 1.0,
@@ -68,8 +68,8 @@
       "bytes": 421540,
       "results": {
         "ours": {
-          "bytes": 110775,
-          "bits_per_byte": 2.1023
+          "bytes": 109223,
+          "bits_per_byte": 2.0728
         },
         "baseline:gzip-9": {
           "bytes": 160108,
@@ -90,8 +90,8 @@
       "bytes": 737949,
       "results": {
         "ours": {
-          "bytes": 173655,
-          "bits_per_byte": 1.8826
+          "bytes": 170801,
+          "bits_per_byte": 1.8516
         },
         "baseline:gzip-9": {
           "bytes": 264709,
@@ -112,8 +112,8 @@
       "bytes": 575803,
       "results": {
         "ours": {
-          "bytes": 148077,
-          "bits_per_byte": 2.0573
+          "bytes": 145950,
+          "bits_per_byte": 2.0278
         },
         "baseline:gzip-9": {
           "bytes": 217862,
@@ -134,8 +134,8 @@
       "bytes": 589859,
       "results": {
         "ours": {
-          "bytes": 49882,
-          "bits_per_byte": 0.6765
+          "bytes": 48380,
+          "bits_per_byte": 0.6562
         },
         "baseline:gzip-9": {
           "bytes": 92996,
@@ -156,8 +156,8 @@
       "bytes": 308102,
       "results": {
         "ours": {
-          "bytes": 20514,
-          "bits_per_byte": 0.5327
+          "bytes": 19972,
+          "bits_per_byte": 0.5186
         },
         "baseline:gzip-9": {
           "bytes": 52026,

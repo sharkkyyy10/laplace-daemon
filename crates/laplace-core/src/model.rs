@@ -10,6 +10,7 @@
 use alloc::vec;
 use alloc::vec::Vec;
 
+use crate::apm::Apm;
 use crate::counter;
 use crate::tables::{squash, stretch};
 
@@ -132,6 +133,10 @@ pub struct Predictor {
     weight_set: usize,
     /// Mixer output (12-bit), before any refinement.
     pr_mix: i32,
+    /// Refinement by the partial byte.
+    apm0: Apm,
+    /// Refinement by the partial byte and the previous byte.
+    apm1: Apm,
     /// Final prediction for the next bit.
     pr: u32,
     /// Partial byte with a leading 1.
@@ -163,6 +168,8 @@ impl Predictor {
             weights: vec![MIXER_INIT; 256 * INPUTS],
             weight_set: 0,
             pr_mix: 2048,
+            apm0: Apm::new(256),
+            apm1: Apm::new(1 << 16),
             pr: 2048,
             c0: 1,
             nib: 1,
@@ -206,6 +213,8 @@ impl Predictor {
         for m in &mut self.models {
             m.learn(self.nib, bit);
         }
+        self.apm0.learn(bit, 7);
+        self.apm1.learn(bit, 7);
         let err = ((bit as i32) << 12) - self.pr_mix;
         let w = &mut self.weights[self.weight_set..self.weight_set + INPUTS];
         for (wi, &x) in w.iter_mut().zip(&self.inputs) {
@@ -303,7 +312,12 @@ impl Predictor {
             .sum();
         let d = (dot >> 16).clamp(-2047, 2047) as i32;
         self.pr_mix = squash(d);
-        self.pr = self.pr_mix.clamp(1, 4095) as u32;
+        let pm = self.pr_mix.clamp(1, 4095) as u32;
+        let a0 = self.apm0.refine(pm, self.c0 as usize);
+        let a1 = self
+            .apm1
+            .refine(pm, (self.c0 | ((self.c4 & 0xff) << 8)) as usize);
+        self.pr = ((pm + a0 + 2 * a1 + 2) >> 2).clamp(1, 4095);
     }
 }
 

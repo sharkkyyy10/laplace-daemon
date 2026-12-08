@@ -8,7 +8,7 @@ use proptest::prelude::*;
 fn check(data: &[u8], level: u8) {
     let cfg = Config::new(level);
     let packed = encode(data, cfg);
-    assert_eq!(decode(&packed, data.len(), cfg), data);
+    assert_eq!(decode(&packed, data.len(), cfg).unwrap(), data);
 }
 
 /// Inputs with structure: repeated phrases, runs and line-oriented records.

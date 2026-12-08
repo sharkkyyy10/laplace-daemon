@@ -7,9 +7,11 @@ use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result, bail};
 use laplace_core::model::Config;
-use laplace_core::{codec, synth};
+use laplace_core::{container, synth};
 
 const USAGE: &str = "usage:
+  laplace c <in> <out.ld> [--level 1..3]           compress (levels change table sizes only)
+  laplace d <in.ld> <out>                          decompress and verify the CRC-32
   laplace synth <corpus-dir> <labels-dir>          write the seeded synthetic corpora
   laplace bench <corpus-dir> --out <mbb.json> [--quick | --full]";
 
@@ -83,19 +85,62 @@ fn cmd_synth(mut a: Args) -> Result<()> {
     Ok(())
 }
 
-/// Length-prefixed raw payload; replaced by the `.ld` container once it exists.
+/// Largest original size `d` will reconstruct (guards against hostile headers).
+const MAX_OUTPUT: u64 = 1 << 36;
+
 fn ours_compress(data: &[u8]) -> Result<Vec<u8>> {
-    let mut out = (data.len() as u64).to_le_bytes().to_vec();
-    out.extend(codec::encode(data, Config::default()));
-    Ok(out)
+    Ok(container::compress(data, Config::default()))
 }
 
 fn ours_decompress(packed: &[u8]) -> Result<Vec<u8>> {
-    let (len, payload) = packed.split_at_checked(8).context("truncated payload")?;
-    let mut n = [0u8; 8];
-    n.copy_from_slice(len);
-    let n = usize::try_from(u64::from_le_bytes(n))?;
-    Ok(codec::decode(payload, n, Config::default()))
+    Ok(container::decompress(packed, MAX_OUTPUT)?)
+}
+
+fn read(path: &Path) -> Result<Vec<u8>> {
+    fs::read(path).with_context(|| format!("reading {}", path.display()))
+}
+
+fn cmd_c(mut a: Args) -> Result<()> {
+    let level = match a.value("--level")? {
+        Some(v) => v
+            .parse::<u8>()
+            .ok()
+            .filter(|l| (1..=3).contains(l))
+            .context("--level must be 1, 2 or 3")?,
+        None => 3,
+    };
+    let input = PathBuf::from(a.positional("input")?);
+    let output = PathBuf::from(a.positional("output")?);
+    a.finish()?;
+    let data = read(&input)?;
+    let ld = container::compress(&data, Config::new(level));
+    write(&output, &ld)?;
+    eprintln!(
+        "{} -> {}: {} -> {} bytes ({:.4} bits per byte)",
+        input.display(),
+        output.display(),
+        data.len(),
+        ld.len(),
+        8.0 * ld.len() as f64 / data.len().max(1) as f64
+    );
+    Ok(())
+}
+
+fn cmd_d(mut a: Args) -> Result<()> {
+    let input = PathBuf::from(a.positional("input")?);
+    let output = PathBuf::from(a.positional("output")?);
+    a.finish()?;
+    let ld = read(&input)?;
+    let data = container::decompress(&ld, MAX_OUTPUT)
+        .with_context(|| format!("decoding {}", input.display()))?;
+    write(&output, &data)?;
+    eprintln!(
+        "{} -> {}: {} bytes, CRC-32 verified",
+        input.display(),
+        output.display(),
+        data.len()
+    );
+    Ok(())
 }
 
 fn cmd_bench(mut a: Args) -> Result<()> {
@@ -149,6 +194,8 @@ fn main() -> Result<()> {
     let cmd = items.remove(0);
     let args = Args { items };
     match cmd.as_str() {
+        "c" => cmd_c(args),
+        "d" => cmd_d(args),
         "synth" => cmd_synth(args),
         "bench" => cmd_bench(args),
         "-h" | "--help" | "help" => {

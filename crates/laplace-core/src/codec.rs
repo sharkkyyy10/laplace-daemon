@@ -21,10 +21,15 @@ pub fn encode(data: &[u8], cfg: Config) -> Vec<u8> {
 }
 
 /// Decompress `len` bytes from a raw payload produced by [`encode`] with the same `cfg`.
-pub fn decode(payload: &[u8], len: usize, cfg: Config) -> Vec<u8> {
+///
+/// Returns `None` once the decoder has read more than 4 bytes past the end of the payload: a
+/// valid payload never does (it reads 4 bytes ahead and the encoder flushes at least 1), so
+/// the declared length was a lie or the payload is damaged. Output capacity is never
+/// reserved from `len` up front, so a hostile length cannot force a huge allocation.
+pub fn decode(payload: &[u8], len: usize, cfg: Config) -> Option<Vec<u8>> {
     let mut model = Predictor::new(cfg);
     let mut dec = Decoder::new(payload);
-    let mut out = Vec::with_capacity(len);
+    let mut out = Vec::with_capacity(len.min(payload.len().saturating_mul(16) + 4096));
     for _ in 0..len {
         let mut byte = 0u32;
         for _ in 0..8 {
@@ -33,8 +38,11 @@ pub fn decode(payload: &[u8], len: usize, cfg: Config) -> Vec<u8> {
             byte = (byte << 1) | bit;
         }
         out.push(byte as u8);
+        if dec.overrun() > 4 {
+            return None;
+        }
     }
-    out
+    Some(out)
 }
 
 /// The cost of every byte of `data` in Q16 bits (see [`crate::tables::COST_SHIFT`]), measured
@@ -63,7 +71,7 @@ mod tests {
     fn rt(data: &[u8]) -> usize {
         let cfg = Config::default();
         let packed = encode(data, cfg);
-        assert_eq!(decode(&packed, data.len(), cfg), data);
+        assert_eq!(decode(&packed, data.len(), cfg).unwrap(), data);
         packed.len()
     }
 
