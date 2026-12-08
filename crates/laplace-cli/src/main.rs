@@ -18,7 +18,8 @@ const USAGE: &str = "usage:
   laplace surprise <in> --out <map.json> [--lines] [--top N] [--level 1..3]
                                                    bits per byte, per line and the top-N surprising lines
   laplace hash <file>...                           SHA-256 of each file, one per line
-  laplace synth <corpus-dir> <labels-dir>          write the seeded synthetic corpora
+  laplace synth <corpus-dir> <labels-dir> [--site <data-dir>]
+                                                   write the seeded synthetic corpora (and site samples)
   laplace bench <corpus-dir> --out <mbb.json> [--quick | --full]
                                                    --full also benchmarks enwik8 (downloaded to data/)";
 
@@ -70,6 +71,7 @@ fn write(path: &Path, bytes: &[u8]) -> Result<()> {
 }
 
 fn cmd_synth(mut a: Args) -> Result<()> {
+    let site = a.value("--site")?.map(PathBuf::from);
     let corpus = PathBuf::from(a.positional("corpus dir")?);
     let labels = PathBuf::from(a.positional("labels dir")?);
     a.finish()?;
@@ -89,6 +91,52 @@ fn cmd_synth(mut a: Args) -> Result<()> {
         corpus.display(),
         labels.display()
     );
+    if let Some(dir) = site {
+        site_samples(&corpus, &dir)?;
+    }
+    Ok(())
+}
+
+/// Small samples for the site, plus the SHA-256 of each one's `.ld` from this native build,
+/// which the browser's WebAssembly build must reproduce exactly.
+fn site_samples(corpus: &Path, dir: &Path) -> Result<()> {
+    let logs = synth::logs(&synth::LogSpec {
+        seed: 77,
+        lines: 400,
+        anomalies: 6,
+        warmup_lines: 120,
+    });
+    let book = fs::read_to_string(corpus.join("book-pride-and-prejudice.txt"))?;
+    let start = book
+        .find("It is a truth universally")
+        .context("book sample start")?;
+    let mut end = (start + 6000).min(book.len());
+    while !book.is_char_boundary(end) {
+        end -= 1;
+    }
+    let end = book[start..end]
+        .rfind("\n\n")
+        .map_or(end, |i| start + i + 1);
+    let samples = [
+        ("logs", "logs.txt", logs.text),
+        ("book", "book.txt", book[start..end].to_string()),
+        ("csv", "csv.txt", synth::csv(9, 400)),
+    ];
+    let mut golden = serde_json::Map::new();
+    for (key, file, text) in samples {
+        write(&dir.join("samples").join(file), text.as_bytes())?;
+        let ld = container::compress(text.as_bytes(), Config::default());
+        golden.insert(
+            key.to_string(),
+            json!({ "file": file, "sha256": sha256_hex(&ld), "bytes": ld.len() }),
+        );
+    }
+    let doc = json!({ "level": 3, "samples": golden });
+    write(
+        &dir.join("golden-hashes.json"),
+        format!("{}\n", serde_json::to_string_pretty(&doc)?).as_bytes(),
+    )?;
+    eprintln!("wrote site samples and golden hashes to {}", dir.display());
     Ok(())
 }
 

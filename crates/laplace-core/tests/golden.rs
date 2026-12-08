@@ -44,3 +44,23 @@ fn compressed_corpus_matches_pinned_hashes() {
         "compressed output changed; bless deliberately"
     );
 }
+
+#[test]
+fn site_golden_hashes_match_the_native_build() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let data = root.join("site/public/data");
+    let golden = fs::read_to_string(data.join("golden-hashes.json")).unwrap();
+    for file in ["logs.txt", "book.txt", "csv.txt"] {
+        let text = fs::read(data.join("samples").join(file)).unwrap();
+        let ld = compress(&text, Config::default());
+        let hex: String = Sha256::digest(&ld).iter().fold(String::new(), |mut s, b| {
+            write!(s, "{b:02x}").unwrap();
+            s
+        });
+        let entry = format!("\"file\": \"{file}\",\n      \"sha256\": \"{hex}\"");
+        assert!(
+            golden.contains(&entry),
+            "{file}: golden-hashes.json does not pin {hex}"
+        );
+    }
+}

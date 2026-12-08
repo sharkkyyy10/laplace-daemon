@@ -22,18 +22,134 @@
       <header class="hero">
         <p class="kicker">Meaning Budget Lab · compression</p>
         <h1>Laplace Daemon</h1>
-        <p class="claim">Spend bits only where the world surprises you.</p>
+        <p class="claim">Spend bits only where the world surprises you: an integer-only compressor whose per-byte costs light up the parts of a text, or a log, that nothing predicted.</p>
       </header>
 
       <section id="figure" aria-labelledby="figure-h">
         <h2 id="figure-h">The surprise map</h2>
-        <label for="input" class="label">Text to compress</label>
-        <textarea id="input" rows="6" spellcheck="false">The daemon predicts every next bit. Predictable prose costs almost nothing; surprises glow.</textarea>
-        <p class="stat" id="stat" aria-live="polite"></p>
+        <p>Paste anything or pick a sample. Your browser compresses it with the same WebAssembly build of the model, and each character is shaded by what it cost: predictable text stays on paper, surprises glow amber. Nothing leaves this page.</p>
+        <div class="controls">
+          <label for="sample" class="label">Sample</label>
+          <select id="sample">
+            <option value="logs" selected>Service logs with injected anomalies</option>
+            <option value="book">A book page (Pride and Prejudice)</option>
+            <option value="csv">Weather-station CSV</option>
+            <option value="own">Your own text</option>
+          </select>
+        </div>
+        <label for="input" class="label">Text to compress (up to 4 MiB, stays in your browser)</label>
+        <textarea id="input" rows="5" spellcheck="false"></textarea>
+        <p class="stat" id="stat" aria-live="polite">Loading the model…</p>
+        <p class="badge" id="badge" data-state="pending"></p>
+        <div class="map-wrap">
+          <!-- biome-ignore lint/a11y/noNoninteractiveTabindex: a scrollable region must be reachable by keyboard -->
+          <section id="map" class="map" tabindex="0" aria-label="Surprise map of the text: darker amber means more bits"></section>
+          <div class="scale" aria-hidden="true"><span>0.5 bit</span><span class="ramp"></span><span>8+ bits per byte</span></div>
+          <p id="hover" class="stat" aria-live="off"></p>
+        </div>
+        <div id="found-wrap" hidden>
+          <h3>The daemon found these</h3>
+          <p class="note">The five lines with the most bits per byte, each measured before it taught the model anything.</p>
+          <ol id="found" class="found"></ol>
+        </div>
+      </section>
+
+      <section aria-labelledby="abstract-h">
+        <h2 id="abstract-h">Abstract</h2>
+        <p>A predictor estimates every next bit; arithmetic coding then pays −log₂&nbsp;p bits for what actually happens, so the file size approaches the model's cross-entropy. It never beats the entropy of the source. Laplace Daemon is a small context-mixing compressor built for two other properties. It is integer-only, so a file decodes identically on x86, ARM and WebAssembly, which continuous integration checks on four platforms. And its per-byte costs form a surprise map: in logs, the expensive lines are the unusual ones. On the bundled corpus it uses <strong data-bind="ours-bpb">…</strong> bits per byte against <strong data-bind="xz-bpb">…</strong> for xz&nbsp;-9.</p>
+      </section>
+
+      <section aria-labelledby="method-h">
+        <h2 id="method-h">Method</h2>
+        <figure class="diagram">
+          <svg viewBox="0 0 680 260" role="img" aria-labelledby="diag-t diag-d">
+            <title id="diag-t">How a byte is coded</title>
+            <desc id="diag-d">Each byte becomes 8 bit decisions. Eight context models predict each bit; a fixed-point logistic mixer combines them, two adaptive probability maps refine the result, and a 32-bit arithmetic coder spends minus log2 p bits on the actual bit. Every model then learns from that bit.</desc>
+            <g class="d-box"><rect x="4" y="96" width="124" height="52" rx="6"/><text x="66" y="118" text-anchor="middle">byte</text><text x="66" y="136" text-anchor="middle" class="t-small">8 bits, MSB first</text></g>
+            <g class="d-box">
+              <rect x="152" y="8" width="164" height="224" rx="6"/>
+              <text x="234" y="32" text-anchor="middle">8 context models</text>
+              <text x="234" y="60" text-anchor="middle" class="t-small">order 0, 1, 2, 3, 4, 6</text>
+              <text x="234" y="80" text-anchor="middle" class="t-small">word + previous word</text>
+              <text x="234" y="100" text-anchor="middle" class="t-small">column + byte above</text>
+              <text x="234" y="136" text-anchor="middle" class="t-small">2^22 hashed counters</text>
+              <text x="234" y="154" text-anchor="middle" class="t-small">12-bit p + 4-bit count</text>
+              <text x="234" y="190" text-anchor="middle" class="t-small">no floating point</text>
+            </g>
+            <g class="d-box"><rect x="340" y="96" width="108" height="52" rx="6"/><text x="394" y="118" text-anchor="middle">mixer</text><text x="394" y="136" text-anchor="middle" class="t-small">16.16 logistic</text></g>
+            <g class="d-box"><rect x="472" y="96" width="88" height="52" rx="6"/><text x="516" y="118" text-anchor="middle">2 APMs</text><text x="516" y="136" text-anchor="middle" class="t-small">refine p</text></g>
+            <g class="d-box d-accent"><rect x="584" y="96" width="92" height="52" rx="6"/><text x="630" y="118" text-anchor="middle">coder</text><text x="630" y="136" text-anchor="middle" class="t-small">-log2 p bits</text></g>
+            <g class="d-arrow"><path d="M128 122H150"/><path d="M316 122H338"/><path d="M448 122H470"/><path d="M560 122H582"/><path d="M630 148V246H234V234" class="learn"/></g>
+            <text x="440" y="240" text-anchor="middle" class="t-small">the actual bit updates every model</text>
+          </svg>
+        </figure>
+        <p>Each counter packs a 12-bit probability and a 4-bit confidence count into 16 bits. The mixer turns the counters into the logistic domain through a 4096-entry integer table, weighs them with a weight set chosen by the partial byte, and learns with an integer shift. Nothing is trained in advance: encoder and decoder learn the same way as they go, so there is no model file to download. Every byte's cost is measured before it updates the model, which is exactly what the coder pays.</p>
+      </section>
+
+      <section aria-labelledby="results-h">
+        <h2 id="results-h">Results</h2>
+        <p>Every method round-trips every file, so quality is 1.0 throughout and the budget decides: fewer bits per byte is better.</p>
+        <figure>
+          <div id="pareto" class="chart-wrap"></div>
+          <figcaption class="note">Source: <a href="https://github.com/sharkkyyy10/laplace-daemon/blob/main/results/mbb.json">results/mbb.json</a>, produced by <code data-bind="generated-by">…</code>.</figcaption>
+        </figure>
+        <figure>
+          <div id="dots" class="chart-wrap"></div>
+          <figcaption class="note">Per-file bits per byte. Same source.</figcaption>
+        </figure>
+        <div id="table" class="table-wrap"></div>
+        <p data-bind="anomaly">…</p>
+      </section>
+
+      <section aria-labelledby="prior-h">
+        <h2 id="prior-h">Prior art and what is different</h2>
+        <p><strong>Novelty status:</strong> close prior art exists; Laplace Daemon builds on it, and what is new is the combination and the product, not a new technique.</p>
+        <ul>
+          <li><a href="https://mattmahoney.net/dc/">PAQ, lpaq</a> and <a href="https://github.com/byronknoll/cmix">cmix</a>: the context-mixing family, already integer-based. Bit-exactness is a property we keep and verify across platforms, not a new claim.</li>
+          <li><a href="https://bellard.org/nncp/">NNCP</a> and <a href="https://bellard.org/ts_zip/">ts_zip</a>: neural-network compressors that reach far better ratios with far larger models.</li>
+          <li><a href="https://github.com/y-scope/clp">CLP</a>: compressed log stores with templates and searchable variables.</li>
+          <li><a href="https://www.mezmo.com/">Mezmo</a> and <a href="https://www.elastic.co/">Elastic</a> streams: log-reduction pipelines that deduplicate and sample.</li>
+          <li><a href="https://github.com/yvgude/lean-ctx">lean-ctx</a>: filtering what reaches a model's context (the plan lists it as line-surprise filtering).</li>
+          <li><a href="https://arxiv.org/abs/2309.10668">Language Modeling Is Compression</a> (2023): prediction and compression as two views of one thing.</li>
+        </ul>
+        <p>What is ours: a small, readable, integer-only member of the family whose per-byte costs are a first-class output, verified bit-exact on x86, ARM and WebAssembly.</p>
+      </section>
+
+      <section aria-labelledby="limits-h">
+        <h2 id="limits-h">Honest limits</h2>
+        <ul>
+          <li>It cannot beat entropy, and it is far below cmix and the neural compressors in ratio. It is also much slower than gzip, xz or zstd.</li>
+          <li>The model starts cold: the first lines of any file look surprising simply because nothing came before them.</li>
+          <li>Surprise is not the same as importance. A random token in every line costs bits without being anomalous; a repeated failure stops being surprising after a few occurrences.</li>
+          <li>The anomaly numbers come from a synthetic log with injected anomalies, not from production traffic.</li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="privacy-h">
+        <h2 id="privacy-h">Privacy</h2>
+        <p>Everything on this page runs in your browser. Text you paste is never uploaded, stored or logged. The page loads only its own files: no analytics, no third-party scripts or fonts.</p>
+      </section>
+
+      <section aria-labelledby="repro-h">
+        <h2 id="repro-h">Reproduce</h2>
+<!-- biome-ignore lint/a11y/noNoninteractiveTabindex: a scrollable region must be reachable by keyboard -->
+<pre tabindex="0"><code>git clone https://github.com/sharkkyyy10/laplace-daemon
+cd laplace-daemon
+bash scripts/setup.sh
+cargo run --release -p laplace-cli -- bench bench/corpus --full --out results/mbb.json
+cargo run --release -p laplace-cli -- c bench/corpus/synthetic-app.log app.ld
+cargo run --release -p laplace-cli -- surprise bench/corpus/synthetic-app.log --lines --out map.json
+bash scripts/check.sh</code></pre>
+      </section>
+
+      <section aria-labelledby="cite-h">
+        <h2 id="cite-h">Cite</h2>
+        <p>See <a href="https://github.com/sharkkyyy10/laplace-daemon/blob/main/CITATION.cff">CITATION.cff</a>. MIT licensed.</p>
       </section>
     </main>
     <footer>
-      <p>Part of the Meaning Budget programme.</p>
+      <p>Part of the Meaning Budget programme. Siblings: <a href="https://github.com/sharkkyyy10/graphdiet">GraphDiet</a> · <a href="https://github.com/sharkkyyy10/cosmos">Cosmos</a> · <a href="https://github.com/sharkkyyy10/chronos-reverse">ChronosReverse</a> · <a href="https://github.com/sharkkyyy10/holographic-eigen-lattice">Holographic Eigen-Lattice</a> · <a href="https://github.com/sharkkyyy10/neuro-symbolic-origami">Neuro-Symbolic Origami</a>.</p>
+      <p>Every number on this page is read from a committed result file. Source: <a href="https://github.com/sharkkyyy10/laplace-daemon">github.com/sharkkyyy10/laplace-daemon</a>.</p>
     </footer>
     <script type="module" src="/src/main.ts"></script>
   </body>

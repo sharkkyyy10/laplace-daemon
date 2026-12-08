@@ -1,0 +1,20 @@
+{
+  "level": 3,
+  "samples": {
+    "logs": {
+      "file": "logs.txt",
+      "sha256": "e58acad25f63007b0cd3bbb1cb4199ac5aa6d84f49461eaea77c495c504d7ee9",
+      "bytes": 4193
+    },
+    "book": {
+      "file": "book.txt",
+      "sha256": "574eb665cd5339e53bad5768066e159505182bee6b43e9cbb1f0523622ac44ab",
+      "bytes": 2332
+    },
+    "csv": {
+      "file": "csv.txt",
+      "sha256": "b50b5874b9fab8bc6ae6e28669643f77e93d402884aa8b2f8412ce32dd6e165d",
+      "bytes": 1599
+    }
+  }
+}
