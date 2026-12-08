@@ -7,6 +7,7 @@ import { dotPlot, type Mbb, paretoChart, resultsTable } from "./lib/chart";
 import { motionPreference } from "./lib/motion";
 import { loadWasm } from "./lib/wasm";
 import { type RetainWasm, setupRetain } from "./retain";
+import { MOONSHOT, setupTwin, type TwinWasm } from "./twin";
 
 document.documentElement.dataset.motion = motionPreference(window);
 
@@ -64,6 +65,28 @@ async function results(): Promise<void> {
       );
     }
   }
+  const tw = (
+    mbb as Mbb & {
+      twin?: {
+        pairs: {
+          change: string;
+          rank_of_change: number | null;
+          divergence_bits_per_byte: number;
+          identical_logs_divergence: number;
+        }[];
+      };
+    }
+  ).twin;
+  if (tw && MOONSHOT) {
+    const by = (c: string) => tw.pairs.find((p) => p.change === c);
+    const ranks = ["NewError", "FrequencyShift", "ParameterShift"].map((c) => by(c)?.rank_of_change ?? "n/a");
+    bind(
+      "twin",
+      `Measured on seeded pairs of 3,000-line logs: a new error type ranks #${ranks[0]}, a tenfold frequency shift #${ranks[1]} and a parameter shift #${ranks[2]} among divergent templates. ` +
+        `Identical logs give a divergence of ${by("None")?.identical_logs_divergence ?? "n/a"} bits per byte. ` +
+        `The single divergence score is weak, though: a fresh sample of unchanged traffic already scores ${by("None")?.divergence_bits_per_byte ?? "n/a"} bits per byte (the baseline's self-score is measured on text the model memorised), so read the ranking, not the score.`,
+    );
+  }
   const a = mbb.anomaly_detection?.[0];
   if (a) {
     const p = (k: string) => a.precision_at[k];
@@ -82,7 +105,11 @@ async function main(): Promise<void> {
     loadWasm(),
     fetch("/data/golden-hashes.json").then((r) => r.json() as Promise<Golden>),
   ]);
-  await Promise.all([setupFigure(wasm, golden), setupRetain(wasm as RetainWasm, LEVEL)]);
+  await Promise.all([
+    setupFigure(wasm, golden),
+    setupRetain(wasm as RetainWasm, LEVEL),
+    setupTwin(wasm as TwinWasm, LEVEL),
+  ]);
   document.documentElement.dataset.ready = "true";
   await resultsDone;
 }

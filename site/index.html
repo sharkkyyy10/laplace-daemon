@@ -65,6 +65,26 @@
         <p data-bind="retention">…</p>
       </section>
 
+      <section id="twin" aria-labelledby="twin-h">
+        <h2 id="twin-h">Twin divergence</h2>
+        <p><code>laplace twin baseline.log canary.log</code> trains the model on the baseline, freezes it, and scores the canary without learning. Lines the baseline would not have predicted cost extra bits: new messages, messages that became more frequent, parameters that moved. No templates or clustering to configure. Below, a canary release starts logging an error the baseline never saw.</p>
+        <p class="stat" id="twin-stat" aria-live="polite"></p>
+        <div class="twin-grid">
+          <!-- biome-ignore lint/a11y/noNoninteractiveTabindex: a scrollable region must be reachable by keyboard -->
+          <section class="stream" tabindex="0" aria-label="Baseline log">
+            <h3>baseline</h3>
+            <ol id="twin-base"></ol>
+          </section>
+          <!-- biome-ignore lint/a11y/noNoninteractiveTabindex: a scrollable region must be reachable by keyboard -->
+          <section class="stream" tabindex="0" aria-label="Canary log, divergent lines highlighted">
+            <h3>canary</h3>
+            <ol id="twin-canary"></ol>
+          </section>
+        </div>
+        <p data-bind="twin">…</p>
+        <p class="note">Builds on canary log comparison by clusters (<a href="https://docs.opsmx.com/user-guide/continuous-verification/log-analysis">OpsMx</a>) and the classical ideas of compression distance and cross-entropy.</p>
+      </section>
+
       <section aria-labelledby="abstract-h">
         <h2 id="abstract-h">Abstract</h2>
         <p>A predictor estimates every next bit; arithmetic coding then pays −log₂&nbsp;p bits for what actually happens, so the file size approaches the model's cross-entropy. It never beats the entropy of the source. Laplace Daemon is a small context-mixing compressor built for two other properties. It is integer-only, so a file decodes identically on x86, ARM and WebAssembly, which continuous integration checks on four platforms. And its per-byte costs form a surprise map: in logs, the expensive lines are the unusual ones. On the bundled corpus it uses <strong data-bind="ours-bpb">…</strong> bits per byte against <strong data-bind="xz-bpb">…</strong> for xz&nbsp;-9.</p>

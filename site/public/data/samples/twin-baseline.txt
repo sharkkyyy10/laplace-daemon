@@ -1,0 +1,400 @@
+2026-03-14T08:00:00.219Z INFO  [auth] login ok user=u0064 method=password ip=10.1.197.51
+2026-03-14T08:00:00.535Z INFO  [search] query len=19 hits=185 took=64ms
+2026-03-14T08:00:00.853Z INFO  [api-gateway] GET /api/v1/orders/384 200 4ms req=89b0f336
+2026-03-14T08:00:01.015Z INFO  [worker] job id=465654 status=done duration=766ms
+2026-03-14T08:00:01.133Z INFO  [api-gateway] healthcheck ok upstream=api-gateway latency=5ms
+2026-03-14T08:00:01.267Z INFO  [api-gateway] GET /api/v1/cart/49 200 58ms req=2f913330
+2026-03-14T08:00:01.425Z INFO  [auth] login ok user=u0401 method=password ip=10.2.249.138
+2026-03-14T08:00:01.551Z INFO  [auth] login ok user=u0421 method=sso ip=10.2.57.158
+2026-03-14T08:00:01.627Z INFO  [api-gateway] GET /api/v1/cart/164 200 17ms req=d361933b
+2026-03-14T08:00:01.787Z INFO  [billing] invoice id=INV-16582 amount=286.85 currency=EUR status=paid
+2026-03-14T08:00:01.812Z INFO  [auth] login ok user=u0375 method=password ip=10.2.78.85
+2026-03-14T08:00:02.078Z DEBUG [search] cache hit key=product:1274 ttl=60s
+2026-03-14T08:00:02.212Z INFO  [auth] login ok user=u0015 method=password ip=10.3.162.173
+2026-03-14T08:00:02.351Z INFO  [api-gateway] healthcheck ok upstream=billing latency=9ms
+2026-03-14T08:00:02.354Z INFO  [search] query len=36 hits=220 took=18ms
+2026-03-14T08:00:02.657Z DEBUG [search] cache hit key=product:1126 ttl=900s
+2026-03-14T08:00:02.856Z INFO  [billing] invoice id=INV-36815 amount=319.75 currency=EUR status=paid
+2026-03-14T08:00:03.142Z DEBUG [search] cache hit key=product:1000 ttl=60s
+2026-03-14T08:00:03.533Z DEBUG [worker] gc pause=29ms heap=381MB
+2026-03-14T08:00:03.591Z DEBUG [worker] db query table=invoices rows=114 took=20ms
+2026-03-14T08:00:03.840Z INFO  [api-gateway] healthcheck ok upstream=auth latency=3ms
+2026-03-14T08:00:04.200Z WARN  [api-gateway] slow request path=/api/v1/search took=848ms threshold=500ms
+2026-03-14T08:00:04.285Z WARN  [api-gateway] slow request path=/api/v1/search took=1632ms threshold=500ms
+2026-03-14T08:00:04.656Z INFO  [search] query len=40 hits=178 took=65ms
+2026-03-14T08:00:04.756Z INFO  [auth] login ok user=u0026 method=password ip=10.2.229.16
+2026-03-14T08:00:05.131Z INFO  [api-gateway] GET /api/v1/orders/293 200 4ms req=294b528b
+2026-03-14T08:00:05.236Z INFO  [api-gateway] GET /api/v1/orders/10 200 60ms req=04a7f755
+2026-03-14T08:00:05.389Z INFO  [auth] login ok user=u0142 method=password ip=10.0.12.181
+2026-03-14T08:00:05.489Z INFO  [api-gateway] GET /api/v1/orders/15 200 15ms req=b5cfed44
+2026-03-14T08:00:05.540Z DEBUG [worker] db query table=sessions rows=92 took=13ms
+2026-03-14T08:00:05.804Z DEBUG [worker] db query table=users rows=98 took=24ms
+2026-03-14T08:00:06.100Z INFO  [api-gateway] POST /api/v1/orders 201 36ms req=38e33367 items=7
+2026-03-14T08:00:06.286Z INFO  [worker] job id=834751 status=done duration=226ms
+2026-03-14T08:00:06.652Z INFO  [auth] login ok user=u0035 method=password ip=10.0.167.87
+2026-03-14T08:00:06.879Z DEBUG [worker] db query table=orders rows=69 took=5ms
+2026-03-14T08:00:07.237Z INFO  [api-gateway] GET /api/v1/users/480 200 386ms req=8c7c9ec7
+2026-03-14T08:00:07.345Z DEBUG [worker] db query table=orders rows=10 took=2ms
+2026-03-14T08:00:07.645Z DEBUG [worker] gc pause=3ms heap=340MB
+2026-03-14T08:00:07.733Z INFO  [api-gateway] GET /api/v1/products/362 200 59ms req=ec3c6e6c
+2026-03-14T08:00:08.117Z DEBUG [search] cache hit key=product:1067 ttl=60s
+2026-03-14T08:00:08.126Z INFO  [api-gateway] GET /api/v1/products/23 200 5ms req=e45a57ed
+2026-03-14T08:00:08.489Z INFO  [auth] login ok user=u0276 method=password ip=10.1.8.229
+2026-03-14T08:00:08.825Z DEBUG [search] cache hit key=product:1063 ttl=300s
+2026-03-14T08:00:08.828Z INFO  [auth] login ok user=u0457 method=password ip=10.2.13.55
+2026-03-14T08:00:09.051Z DEBUG [search] cache miss key=product:1091
+2026-03-14T08:00:09.418Z INFO  [api-gateway] GET /api/v1/orders/463 200 48ms req=08b68e1b
+2026-03-14T08:00:09.797Z INFO  [api-gateway] healthcheck ok upstream=billing latency=9ms
+2026-03-14T08:00:10.036Z INFO  [api-gateway] GET /api/v1/orders/317 200 18ms req=248ccf49
+2026-03-14T08:00:10.131Z DEBUG [search] cache miss key=product:1049
+2026-03-14T08:00:10.489Z DEBUG [search] cache hit key=product:1228 ttl=900s
+2026-03-14T08:00:10.560Z DEBUG [worker] gc pause=9ms heap=416MB
+2026-03-14T08:00:10.614Z DEBUG [search] cache hit key=product:1118 ttl=900s
+2026-03-14T08:00:10.672Z INFO  [api-gateway] GET /api/v1/search/458 200 57ms req=69d8a3eb
+2026-03-14T08:00:10.724Z DEBUG [search] cache hit key=product:1282 ttl=300s
+2026-03-14T08:00:10.787Z INFO  [worker] job id=985004 status=done duration=839ms
+2026-03-14T08:00:11.167Z INFO  [worker] job id=622342 status=done duration=214ms
+2026-03-14T08:00:11.426Z DEBUG [worker] db query table=products rows=73 took=25ms
+2026-03-14T08:00:11.738Z INFO  [api-gateway] GET /api/v1/search/198 200 22ms req=123d0fae
+2026-03-14T08:00:12.095Z INFO  [api-gateway] POST /api/v1/orders 201 68ms req=35f281d7 items=8
+2026-03-14T08:00:12.442Z INFO  [api-gateway] POST /api/v1/orders 201 49ms req=3ecc1d86 items=1
+2026-03-14T08:00:12.753Z INFO  [api-gateway] GET /api/v1/users/208 200 20ms req=844d3ec4
+2026-03-14T08:00:12.875Z DEBUG [worker] gc pause=19ms heap=222MB
+2026-03-14T08:00:13.217Z INFO  [api-gateway] healthcheck ok upstream=worker latency=9ms
+2026-03-14T08:00:13.481Z INFO  [search] query len=4 hits=187 took=60ms
+2026-03-14T08:00:13.618Z DEBUG [search] cache hit key=product:1071 ttl=60s
+2026-03-14T08:00:13.714Z INFO  [api-gateway] GET /api/v1/search/288 200 26ms req=c1c1e69e
+2026-03-14T08:00:14.066Z INFO  [auth] login ok user=u0112 method=password ip=10.2.5.96
+2026-03-14T08:00:14.135Z INFO  [auth] login ok user=u0409 method=password ip=10.3.128.97
+2026-03-14T08:00:14.385Z INFO  [api-gateway] GET /api/v1/orders/284 200 60ms req=b47c8b9e
+2026-03-14T08:00:14.604Z DEBUG [search] cache hit key=product:1085 ttl=60s
+2026-03-14T08:00:14.635Z INFO  [api-gateway] GET /api/v1/search/400 200 9ms req=a3374b10
+2026-03-14T08:00:14.972Z INFO  [api-gateway] healthcheck ok upstream=worker latency=9ms
+2026-03-14T08:00:15.003Z DEBUG [worker] db query table=users rows=109 took=12ms
+2026-03-14T08:00:15.191Z DEBUG [worker] db query table=invoices rows=56 took=14ms
+2026-03-14T08:00:15.457Z INFO  [api-gateway] GET /api/v1/cart/334 200 40ms req=fe14005e
+2026-03-14T08:00:15.492Z INFO  [billing] invoice id=INV-25985 amount=181.91 currency=EUR status=paid
+2026-03-14T08:00:15.818Z INFO  [worker] job id=510279 status=done duration=727ms
+2026-03-14T08:00:16.086Z INFO  [api-gateway] POST /api/v1/orders 201 67ms req=2006b20c items=1
+2026-03-14T08:00:16.102Z DEBUG [search] cache hit key=product:1162 ttl=60s
+2026-03-14T08:00:16.363Z INFO  [api-gateway] GET /api/v1/cart/26 200 59ms req=a43430ba
+2026-03-14T08:00:16.564Z INFO  [api-gateway] healthcheck ok upstream=billing latency=7ms
+2026-03-14T08:00:16.723Z INFO  [search] query len=40 hits=150 took=42ms
+2026-03-14T08:00:16.993Z DEBUG [search] cache hit key=product:1107 ttl=900s
+2026-03-14T08:00:16.995Z INFO  [auth] login ok user=u0461 method=password ip=10.1.113.245
+2026-03-14T08:00:17.133Z INFO  [api-gateway] GET /api/v1/orders/15 200 35ms req=5543a6d7
+2026-03-14T08:00:17.280Z INFO  [api-gateway] GET /api/v1/orders/458 200 52ms req=3293b3c1
+2026-03-14T08:00:17.554Z DEBUG [worker] db query table=invoices rows=116 took=5ms
+2026-03-14T08:00:17.692Z DEBUG [worker] gc pause=4ms heap=224MB
+2026-03-14T08:00:18.050Z INFO  [billing] invoice id=INV-64339 amount=47.06 currency=EUR status=paid
+2026-03-14T08:00:18.288Z INFO  [api-gateway] GET /api/v1/orders/166 200 21ms req=03e1bca4
+2026-03-14T08:00:18.478Z INFO  [api-gateway] POST /api/v1/orders 201 281ms req=f66c3df9 items=8
+2026-03-14T08:00:18.820Z WARN  [api-gateway] slow request path=/api/v1/search took=614ms threshold=500ms
+2026-03-14T08:00:18.997Z INFO  [api-gateway] healthcheck ok upstream=billing latency=9ms
+2026-03-14T08:00:19.020Z INFO  [worker] job id=480585 status=done duration=532ms
+2026-03-14T08:00:19.070Z INFO  [billing] invoice id=INV-23875 amount=488.66 currency=EUR status=paid
+2026-03-14T08:00:19.110Z DEBUG [search] cache hit key=product:1270 ttl=60s
+2026-03-14T08:00:19.143Z INFO  [worker] job id=603805 status=done duration=703ms
+2026-03-14T08:00:19.520Z INFO  [api-gateway] GET /api/v1/users/293 200 21ms req=ff0dbbdd
+2026-03-14T08:00:19.566Z INFO  [auth] login ok user=u0392 method=password ip=10.1.65.235
+2026-03-14T08:00:19.735Z INFO  [api-gateway] POST /api/v1/orders 201 13ms req=c51f34a4 items=7
+2026-03-14T08:00:19.890Z DEBUG [search] cache hit key=product:1152 ttl=300s
+2026-03-14T08:00:20.193Z INFO  [api-gateway] GET /api/v1/cart/347 200 42ms req=e5c86200
+2026-03-14T08:00:20.300Z INFO  [auth] login ok user=u0183 method=password ip=10.1.150.202
+2026-03-14T08:00:20.336Z DEBUG [worker] db query table=orders rows=1 took=1ms
+2026-03-14T08:00:20.552Z INFO  [search] query len=31 hits=94 took=31ms
+2026-03-14T08:00:20.891Z DEBUG [worker] db query table=sessions rows=54 took=7ms
+2026-03-14T08:00:21.002Z INFO  [worker] job id=414675 status=done duration=890ms
+2026-03-14T08:00:21.042Z DEBUG [search] cache hit key=product:1064 ttl=300s
+2026-03-14T08:00:21.171Z INFO  [worker] job id=821580 status=done duration=119ms
+2026-03-14T08:00:21.193Z INFO  [billing] invoice id=INV-24468 amount=199.80 currency=EUR status=paid
+2026-03-14T08:00:21.220Z DEBUG [search] cache hit key=product:1077 ttl=900s
+2026-03-14T08:00:21.287Z INFO  [api-gateway] healthcheck ok upstream=auth latency=9ms
+2026-03-14T08:00:21.530Z INFO  [search] query len=22 hits=180 took=26ms
+2026-03-14T08:00:21.551Z INFO  [search] query len=31 hits=223 took=38ms
+2026-03-14T08:00:21.608Z DEBUG [worker] db query table=invoices rows=98 took=3ms
+2026-03-14T08:00:21.911Z DEBUG [search] cache miss key=product:1149
+2026-03-14T08:00:22.101Z INFO  [auth] login ok user=u0147 method=password ip=10.0.111.127
+2026-03-14T08:00:22.271Z INFO  [api-gateway] GET /api/v1/products/59 200 48ms req=e4bae61f
+2026-03-14T08:00:22.436Z DEBUG [search] cache miss key=product:1199
+2026-03-14T08:00:22.651Z INFO  [api-gateway] GET /api/v1/products/240 200 25ms req=6f4f4b18
+2026-03-14T08:00:22.878Z INFO  [api-gateway] GET /api/v1/products/342 200 34ms req=3a7ae0e8
+2026-03-14T08:00:22.996Z DEBUG [worker] db query table=products rows=12 took=2ms
+2026-03-14T08:00:23.277Z INFO  [api-gateway] POST /api/v1/orders 201 242ms req=695ff07f items=3
+2026-03-14T08:00:23.583Z INFO  [worker] job id=816956 status=done duration=50ms
+2026-03-14T08:00:23.776Z INFO  [api-gateway] POST /api/v1/orders 201 23ms req=9637954d items=2
+2026-03-14T08:00:23.877Z INFO  [worker] job id=543138 status=done duration=900ms
+2026-03-14T08:00:24.124Z INFO  [worker] job id=671989 status=done duration=126ms
+2026-03-14T08:00:24.170Z INFO  [api-gateway] GET /api/v1/users/46 200 20ms req=048b7f7a
+2026-03-14T08:00:24.234Z DEBUG [search] cache hit key=product:1001 ttl=300s
+2026-03-14T08:00:24.515Z INFO  [auth] login ok user=u0131 method=sso ip=10.1.198.7
+2026-03-14T08:00:24.874Z INFO  [worker] job id=466081 status=done duration=421ms
+2026-03-14T08:00:25.171Z DEBUG [worker] db query table=orders rows=60 took=2ms
+2026-03-14T08:00:25.190Z DEBUG [worker] db query table=invoices rows=91 took=8ms
+2026-03-14T08:00:25.563Z INFO  [worker] job id=174993 status=done duration=429ms
+2026-03-14T08:00:25.835Z DEBUG [search] cache hit key=product:1087 ttl=300s
+2026-03-14T08:00:26.155Z INFO  [api-gateway] GET /api/v1/cart/387 200 40ms req=d674b82c
+2026-03-14T08:00:26.209Z INFO  [api-gateway] GET /api/v1/users/234 200 7ms req=c5683a38
+2026-03-14T08:00:26.347Z DEBUG [search] cache hit key=product:1090 ttl=60s
+2026-03-14T08:00:26.599Z INFO  [api-gateway] POST /api/v1/orders 201 68ms req=4e52c855 items=9
+2026-03-14T08:00:26.883Z DEBUG [worker] db query table=users rows=56 took=13ms
+2026-03-14T08:00:27.005Z DEBUG [search] cache hit key=product:1121 ttl=900s
+2026-03-14T08:00:27.257Z INFO  [api-gateway] GET /api/v1/search/283 200 4ms req=769e4049
+2026-03-14T08:00:27.419Z INFO  [api-gateway] healthcheck ok upstream=api-gateway latency=1ms
+2026-03-14T08:00:27.656Z INFO  [auth] login ok user=u0319 method=password ip=10.3.30.227
+2026-03-14T08:00:27.784Z INFO  [api-gateway] GET /api/v1/search/198 200 46ms req=be6fb657
+2026-03-14T08:00:27.822Z DEBUG [search] cache hit key=product:1000 ttl=300s
+2026-03-14T08:00:28.119Z DEBUG [worker] db query table=products rows=51 took=13ms
+2026-03-14T08:00:28.334Z INFO  [search] query len=5 hits=79 took=10ms
+2026-03-14T08:00:28.345Z DEBUG [worker] db query table=products rows=6 took=24ms
+2026-03-14T08:00:28.348Z DEBUG [worker] gc pause=1ms heap=196MB
+2026-03-14T08:00:28.459Z INFO  [search] query len=23 hits=205 took=34ms
+2026-03-14T08:00:28.615Z DEBUG [worker] db query table=sessions rows=65 took=7ms
+2026-03-14T08:00:28.845Z DEBUG [worker] db query table=sessions rows=102 took=2ms
+2026-03-14T08:00:28.900Z INFO  [api-gateway] POST /api/v1/orders 201 37ms req=d466266a items=3
+2026-03-14T08:00:29.270Z INFO  [api-gateway] POST /api/v1/orders 201 45ms req=885f2104 items=7
+2026-03-14T08:00:29.491Z INFO  [api-gateway] GET /api/v1/products/354 200 44ms req=1b7b8d24
+2026-03-14T08:00:29.833Z INFO  [search] query len=31 hits=101 took=14ms
+2026-03-14T08:00:29.845Z DEBUG [search] cache hit key=product:1026 ttl=300s
+2026-03-14T08:00:29.995Z INFO  [search] query len=28 hits=210 took=40ms
+2026-03-14T08:00:30.259Z INFO  [api-gateway] GET /api/v1/cart/129 200 151ms req=3ee8b499
+2026-03-14T08:00:30.357Z INFO  [auth] login ok user=u0389 method=password ip=10.2.139.128
+2026-03-14T08:00:30.377Z DEBUG [search] cache hit key=product:1064 ttl=300s
+2026-03-14T08:00:30.679Z INFO  [worker] job id=717270 status=done duration=473ms
+2026-03-14T08:00:30.725Z DEBUG [worker] gc pause=17ms heap=206MB
+2026-03-14T08:00:31.083Z INFO  [auth] login ok user=u0224 method=password ip=10.1.75.195
+2026-03-14T08:00:31.272Z DEBUG [search] cache hit key=product:1289 ttl=300s
+2026-03-14T08:00:31.364Z INFO  [api-gateway] GET /api/v1/cart/327 200 56ms req=2014c4b5
+2026-03-14T08:00:31.560Z DEBUG [search] cache hit key=product:1198 ttl=900s
+2026-03-14T08:00:31.890Z INFO  [auth] login ok user=u0239 method=password ip=10.1.19.93
+2026-03-14T08:00:31.930Z INFO  [api-gateway] GET /api/v1/cart/325 200 6ms req=97ec6a5a
+2026-03-14T08:00:32.179Z INFO  [api-gateway] GET /api/v1/products/88 200 13ms req=bfb91771
+2026-03-14T08:00:32.280Z INFO  [api-gateway] GET /api/v1/orders/167 200 48ms req=56e865a6
+2026-03-14T08:00:32.372Z INFO  [auth] login ok user=u0229 method=password ip=10.1.33.54
+2026-03-14T08:00:32.453Z INFO  [api-gateway] POST /api/v1/orders 201 49ms req=c8324f86 items=6
+2026-03-14T08:00:32.640Z INFO  [worker] job id=787287 status=done duration=750ms
+2026-03-14T08:00:33.034Z DEBUG [search] cache hit key=product:1073 ttl=300s
+2026-03-14T08:00:33.134Z DEBUG [worker] db query table=invoices rows=76 took=21ms
+2026-03-14T08:00:33.169Z INFO  [api-gateway] GET /api/v1/cart/273 200 17ms req=9f27345d
+2026-03-14T08:00:33.314Z DEBUG [search] cache hit key=product:1146 ttl=900s
+2026-03-14T08:00:33.431Z INFO  [billing] invoice id=INV-31714 amount=2.96 currency=EUR status=paid
+2026-03-14T08:00:33.619Z INFO  [api-gateway] GET /api/v1/orders/414 200 20ms req=a8fa499d
+2026-03-14T08:00:33.961Z DEBUG [worker] db query table=users rows=77 took=15ms
+2026-03-14T08:00:34.158Z INFO  [search] query len=6 hits=123 took=39ms
+2026-03-14T08:00:34.442Z INFO  [api-gateway] GET /api/v1/search/195 200 8ms req=6b4b769d
+2026-03-14T08:00:34.450Z INFO  [billing] invoice id=INV-57782 amount=335.57 currency=EUR status=paid
+2026-03-14T08:00:34.462Z INFO  [worker] job id=102406 status=done duration=79ms
+2026-03-14T08:00:34.747Z INFO  [api-gateway] GET /api/v1/search/39 200 4ms req=253bda92
+2026-03-14T08:00:34.949Z INFO  [api-gateway] POST /api/v1/orders 201 17ms req=ae0d0667 items=8
+2026-03-14T08:00:35.338Z INFO  [worker] job id=400730 status=done duration=806ms
+2026-03-14T08:00:35.475Z INFO  [api-gateway] GET /api/v1/products/351 200 52ms req=89894f79
+2026-03-14T08:00:35.525Z INFO  [auth] login ok user=u0445 method=password ip=10.0.195.154
+2026-03-14T08:00:35.844Z DEBUG [search] cache miss key=product:1213
+2026-03-14T08:00:36.070Z INFO  [worker] job id=835878 status=done duration=732ms
+2026-03-14T08:00:36.296Z DEBUG [search] cache miss key=product:1220
+2026-03-14T08:00:36.588Z INFO  [billing] invoice id=INV-80409 amount=457.26 currency=EUR status=paid
+2026-03-14T08:00:36.686Z DEBUG [worker] gc pause=29ms heap=370MB
+2026-03-14T08:00:36.866Z INFO  [api-gateway] GET /api/v1/products/369 200 12ms req=383a0938
+2026-03-14T08:00:36.983Z INFO  [api-gateway] GET /api/v1/users/498 200 368ms req=14a74784
+2026-03-14T08:00:37.095Z INFO  [auth] login ok user=u0313 method=sso ip=10.2.187.59
+2026-03-14T08:00:37.444Z INFO  [api-gateway] GET /api/v1/products/144 200 46ms req=4df546dc
+2026-03-14T08:00:37.719Z INFO  [api-gateway] POST /api/v1/orders 201 24ms req=8d9dca4b items=7
+2026-03-14T08:00:38.088Z INFO  [billing] invoice id=INV-70392 amount=257.45 currency=EUR status=paid
+2026-03-14T08:00:38.153Z INFO  [api-gateway] GET /api/v1/users/496 200 25ms req=d744f242
+2026-03-14T08:00:38.530Z INFO  [api-gateway] POST /api/v1/orders 201 37ms req=e4b980fc items=7
+2026-03-14T08:00:38.543Z INFO  [api-gateway] GET /api/v1/search/195 200 24ms req=6113a03c
+2026-03-14T08:00:38.864Z INFO  [worker] job id=519404 status=done duration=68ms
+2026-03-14T08:00:39.015Z INFO  [auth] login ok user=u0415 method=password ip=10.3.245.251
+2026-03-14T08:00:39.113Z INFO  [api-gateway] GET /api/v1/users/115 200 58ms req=656bbdae
+2026-03-14T08:00:39.164Z DEBUG [search] cache hit key=product:1163 ttl=60s
+2026-03-14T08:00:39.538Z INFO  [api-gateway] healthcheck ok upstream=worker latency=2ms
+2026-03-14T08:00:39.888Z INFO  [api-gateway] GET /api/v1/search/298 200 33ms req=b960c1ca
+2026-03-14T08:00:40.121Z DEBUG [worker] gc pause=8ms heap=221MB
+2026-03-14T08:00:40.260Z DEBUG [worker] db query table=users rows=117 took=25ms
+2026-03-14T08:00:40.324Z DEBUG [worker] db query table=products rows=59 took=16ms
+2026-03-14T08:00:40.642Z INFO  [api-gateway] GET /api/v1/orders/434 200 4ms req=ec4134c0
+2026-03-14T08:00:40.814Z INFO  [api-gateway] healthcheck ok upstream=api-gateway latency=6ms
+2026-03-14T08:00:41.204Z INFO  [api-gateway] GET /api/v1/products/444 200 17ms req=3fcd3f06
+2026-03-14T08:00:41.308Z DEBUG [worker] db query table=orders rows=14 took=6ms
+2026-03-14T08:00:41.402Z DEBUG [search] cache hit key=product:1014 ttl=60s
+2026-03-14T08:00:41.417Z INFO  [api-gateway] GET /api/v1/products/159 200 11ms req=117877a1
+2026-03-14T08:00:41.564Z DEBUG [search] cache hit key=product:1047 ttl=900s
+2026-03-14T08:00:41.686Z INFO  [auth] login ok user=u0267 method=password ip=10.1.145.38
+2026-03-14T08:00:41.932Z DEBUG [search] cache miss key=product:1270
+2026-03-14T08:00:42.208Z INFO  [api-gateway] healthcheck ok upstream=search latency=3ms
+2026-03-14T08:00:42.406Z INFO  [api-gateway] POST /api/v1/orders 201 508ms req=5178ce7d items=2
+2026-03-14T08:00:42.497Z INFO  [worker] job id=610599 status=done duration=660ms
+2026-03-14T08:00:42.672Z INFO  [api-gateway] healthcheck ok upstream=worker latency=2ms
+2026-03-14T08:00:42.845Z DEBUG [search] cache miss key=product:1051
+2026-03-14T08:00:42.921Z INFO  [billing] invoice id=INV-66256 amount=16.39 currency=EUR status=paid
+2026-03-14T08:00:43.273Z DEBUG [search] cache hit key=product:1261 ttl=60s
+2026-03-14T08:00:43.536Z DEBUG [search] cache miss key=product:1052
+2026-03-14T08:00:43.932Z DEBUG [search] cache miss key=product:1290
+2026-03-14T08:00:44.050Z INFO  [api-gateway] POST /api/v1/orders 201 59ms req=62993436 items=6
+2026-03-14T08:00:44.191Z INFO  [search] query len=16 hits=202 took=37ms
+2026-03-14T08:00:44.477Z INFO  [search] query len=7 hits=209 took=37ms
+2026-03-14T08:00:44.701Z INFO  [api-gateway] POST /api/v1/orders 201 51ms req=228e9077 items=7
+2026-03-14T08:00:45.061Z INFO  [auth] login ok user=u0120 method=password ip=10.0.200.143
+2026-03-14T08:00:45.384Z DEBUG [worker] gc pause=17ms heap=260MB
+2026-03-14T08:00:45.755Z INFO  [api-gateway] GET /api/v1/products/229 200 30ms req=379ad0a6
+2026-03-14T08:00:45.903Z INFO  [api-gateway] healthcheck ok upstream=billing latency=9ms
+2026-03-14T08:00:46.185Z DEBUG [worker] db query table=products rows=3 took=23ms
+2026-03-14T08:00:46.233Z DEBUG [worker] db query table=sessions rows=50 took=8ms
+2026-03-14T08:00:46.320Z INFO  [auth] login ok user=u0216 method=password ip=10.2.26.124
+2026-03-14T08:00:46.526Z INFO  [api-gateway] healthcheck ok upstream=api-gateway latency=8ms
+2026-03-14T08:00:46.863Z DEBUG [worker] gc pause=12ms heap=196MB
+2026-03-14T08:00:46.970Z DEBUG [search] cache hit key=product:1203 ttl=60s
+2026-03-14T08:00:47.151Z DEBUG [search] cache hit key=product:1220 ttl=300s
+2026-03-14T08:00:47.266Z INFO  [api-gateway] GET /api/v1/products/270 200 40ms req=1757d009
+2026-03-14T08:00:47.312Z INFO  [api-gateway] healthcheck ok upstream=auth latency=2ms
+2026-03-14T08:00:47.431Z INFO  [auth] login ok user=u0394 method=password ip=10.2.174.84
+2026-03-14T08:00:47.585Z DEBUG [worker] db query table=invoices rows=72 took=5ms
+2026-03-14T08:00:47.595Z DEBUG [worker] gc pause=30ms heap=415MB
+2026-03-14T08:00:47.653Z INFO  [api-gateway] healthcheck ok upstream=search latency=4ms
+2026-03-14T08:00:48.019Z INFO  [worker] job id=152078 status=done duration=273ms
+2026-03-14T08:00:48.050Z INFO  [billing] invoice id=INV-55915 amount=342.51 currency=EUR status=paid
+2026-03-14T08:00:48.170Z INFO  [api-gateway] GET /api/v1/search/434 200 56ms req=45511b2c
+2026-03-14T08:00:48.397Z INFO  [api-gateway] POST /api/v1/orders 201 46ms req=a321f494 items=1
+2026-03-14T08:00:48.418Z INFO  [api-gateway] GET /api/v1/products/449 200 31ms req=3fba2c89
+2026-03-14T08:00:48.619Z INFO  [api-gateway] GET /api/v1/search/53 200 16ms req=f7666e6f
+2026-03-14T08:00:48.653Z DEBUG [worker] db query table=orders rows=53 took=12ms
+2026-03-14T08:00:48.765Z DEBUG [search] cache miss key=product:1097
+2026-03-14T08:00:48.852Z INFO  [worker] job id=873840 status=done duration=623ms
+2026-03-14T08:00:48.915Z INFO  [api-gateway] POST /api/v1/orders 201 49ms req=8fbfea02 items=4
+2026-03-14T08:00:48.920Z DEBUG [worker] gc pause=7ms heap=266MB
+2026-03-14T08:00:49.230Z INFO  [auth] login ok user=u0256 method=password ip=10.0.165.54
+2026-03-14T08:00:49.459Z INFO  [worker] job id=248871 status=done duration=303ms
+2026-03-14T08:00:49.832Z INFO  [auth] login ok user=u0184 method=password ip=10.3.146.40
+2026-03-14T08:00:50.065Z INFO  [api-gateway] POST /api/v1/orders 201 48ms req=02f097bf items=1
+2026-03-14T08:00:50.193Z DEBUG [worker] gc pause=11ms heap=374MB
+2026-03-14T08:00:50.241Z INFO  [auth] login ok user=u0398 method=sso ip=10.2.141.74
+2026-03-14T08:00:50.437Z DEBUG [search] cache hit key=product:1175 ttl=300s
+2026-03-14T08:00:50.696Z DEBUG [worker] db query table=products rows=63 took=8ms
+2026-03-14T08:00:50.845Z DEBUG [search] cache hit key=product:1124 ttl=60s
+2026-03-14T08:00:50.941Z DEBUG [worker] gc pause=18ms heap=283MB
+2026-03-14T08:00:51.005Z INFO  [api-gateway] POST /api/v1/orders 201 19ms req=084b62e9 items=7
+2026-03-14T08:00:51.272Z INFO  [api-gateway] GET /api/v1/search/432 200 26ms req=9dcf72c0
+2026-03-14T08:00:51.495Z DEBUG [search] cache hit key=product:1259 ttl=300s
+2026-03-14T08:00:51.806Z INFO  [search] query len=31 hits=38 took=24ms
+2026-03-14T08:00:52.150Z INFO  [api-gateway] GET /api/v1/products/334 200 22ms req=839fc50a
+2026-03-14T08:00:52.201Z INFO  [api-gateway] GET /api/v1/search/347 200 47ms req=8f062de9
+2026-03-14T08:00:52.540Z DEBUG [search] cache miss key=product:1214
+2026-03-14T08:00:52.871Z INFO  [api-gateway] healthcheck ok upstream=search latency=3ms
+2026-03-14T08:00:53.123Z INFO  [search] query len=25 hits=110 took=28ms
+2026-03-14T08:00:53.314Z WARN  [api-gateway] slow request path=/api/v1/search took=1481ms threshold=500ms
+2026-03-14T08:00:53.631Z DEBUG [search] cache hit key=product:1170 ttl=900s
+2026-03-14T08:00:53.714Z INFO  [api-gateway] POST /api/v1/orders 201 25ms req=8cb34af4 items=6
+2026-03-14T08:00:53.816Z INFO  [api-gateway] POST /api/v1/orders 201 55ms req=c393686b items=9
+2026-03-14T08:00:54.094Z INFO  [api-gateway] POST /api/v1/orders 201 66ms req=8db12b3c items=5
+2026-03-14T08:00:54.212Z INFO  [api-gateway] GET /api/v1/users/69 200 25ms req=26665f59
+2026-03-14T08:00:54.384Z DEBUG [worker] gc pause=17ms heap=196MB
+2026-03-14T08:00:54.630Z INFO  [api-gateway] POST /api/v1/orders 201 40ms req=75fbea72 items=5
+2026-03-14T08:00:54.958Z DEBUG [worker] db query table=users rows=64 took=1ms
+2026-03-14T08:00:54.970Z DEBUG [worker] db query table=users rows=37 took=17ms
+2026-03-14T08:00:55.190Z DEBUG [worker] db query table=users rows=92 took=20ms
+2026-03-14T08:00:55.277Z DEBUG [worker] db query table=products rows=113 took=13ms
+2026-03-14T08:00:55.442Z INFO  [search] query len=38 hits=88 took=16ms
+2026-03-14T08:00:55.471Z INFO  [api-gateway] POST /api/v1/orders 201 27ms req=e889156a items=6
+2026-03-14T08:00:55.791Z INFO  [api-gateway] GET /api/v1/orders/476 200 48ms req=4a45548d
+2026-03-14T08:00:55.982Z DEBUG [worker] gc pause=6ms heap=325MB
+2026-03-14T08:00:56.022Z INFO  [api-gateway] GET /api/v1/products/102 200 237ms req=e3219980
+2026-03-14T08:00:56.402Z INFO  [auth] login ok user=u0136 method=password ip=10.2.5.64
+2026-03-14T08:00:56.571Z DEBUG [search] cache hit key=product:1145 ttl=60s
+2026-03-14T08:00:56.596Z INFO  [worker] job id=743398 status=done duration=792ms
+2026-03-14T08:00:56.622Z DEBUG [search] cache hit key=product:1009 ttl=900s
+2026-03-14T08:00:56.673Z INFO  [api-gateway] GET /api/v1/orders/39 200 46ms req=e940fc82
+2026-03-14T08:00:57.000Z INFO  [auth] login ok user=u0148 method=password ip=10.1.62.90
+2026-03-14T08:00:57.167Z INFO  [auth] login ok user=u0022 method=sso ip=10.1.93.154
+2026-03-14T08:00:57.323Z INFO  [auth] login ok user=u0291 method=password ip=10.1.170.248
+2026-03-14T08:00:57.533Z DEBUG [worker] db query table=users rows=116 took=25ms
+2026-03-14T08:00:57.874Z INFO  [api-gateway] GET /api/v1/cart/408 200 23ms req=8ef27d25
+2026-03-14T08:00:58.187Z INFO  [api-gateway] GET /api/v1/products/326 200 50ms req=c446d9d7
+2026-03-14T08:00:58.376Z DEBUG [search] cache hit key=product:1120 ttl=900s
+2026-03-14T08:00:58.476Z INFO  [search] query len=35 hits=232 took=23ms
+2026-03-14T08:00:58.832Z INFO  [search] query len=16 hits=142 took=17ms
+2026-03-14T08:00:59.039Z DEBUG [search] cache miss key=product:1238
+2026-03-14T08:00:59.412Z INFO  [api-gateway] healthcheck ok upstream=auth latency=9ms
+2026-03-14T08:00:59.549Z DEBUG [search] cache hit key=product:1176 ttl=60s
+2026-03-14T08:00:59.755Z INFO  [api-gateway] POST /api/v1/orders 201 51ms req=1da445f9 items=5
+2026-03-14T08:00:59.804Z DEBUG [search] cache miss key=product:1067
+2026-03-14T08:00:59.823Z INFO  [api-gateway] GET /api/v1/products/81 200 49ms req=ffa1ff0b
+2026-03-14T08:00:59.980Z INFO  [api-gateway] POST /api/v1/orders 201 44ms req=fdbb9136 items=4
+2026-03-14T08:01:00.370Z INFO  [api-gateway] POST /api/v1/orders 201 55ms req=f4126b0b items=4
+2026-03-14T08:01:00.700Z DEBUG [worker] gc pause=27ms heap=400MB
+2026-03-14T08:01:00.709Z INFO  [api-gateway] GET /api/v1/products/353 200 30ms req=0a605c0c
+2026-03-14T08:01:00.726Z DEBUG [search] cache hit key=product:1158 ttl=60s
+2026-03-14T08:01:00.776Z DEBUG [search] cache hit key=product:1175 ttl=900s
+2026-03-14T08:01:01.148Z INFO  [worker] job id=366005 status=done duration=181ms
+2026-03-14T08:01:01.526Z INFO  [auth] login ok user=u0277 method=password ip=10.1.149.67
+2026-03-14T08:01:01.635Z INFO  [auth] login ok user=u0360 method=password ip=10.1.115.63
+2026-03-14T08:01:01.841Z DEBUG [worker] db query table=products rows=51 took=20ms
+2026-03-14T08:01:02.051Z DEBUG [worker] db query table=orders rows=15 took=12ms
+2026-03-14T08:01:02.267Z INFO  [api-gateway] GET /api/v1/users/40 200 23ms req=5bbeeb8c
+2026-03-14T08:01:02.310Z INFO  [api-gateway] GET /api/v1/users/231 200 41ms req=a2163960
+2026-03-14T08:01:02.327Z DEBUG [search] cache hit key=product:1156 ttl=900s
+2026-03-14T08:01:02.536Z INFO  [auth] login ok user=u0275 method=password ip=10.0.178.58
+2026-03-14T08:01:02.542Z DEBUG [search] cache miss key=product:1090
+2026-03-14T08:01:02.829Z INFO  [auth] login ok user=u0286 method=password ip=10.1.251.68
+2026-03-14T08:01:03.126Z INFO  [auth] login ok user=u0365 method=password ip=10.2.15.253
+2026-03-14T08:01:03.413Z INFO  [api-gateway] GET /api/v1/orders/387 200 53ms req=b855bdb8
+2026-03-14T08:01:03.614Z DEBUG [search] cache hit key=product:1188 ttl=60s
+2026-03-14T08:01:03.635Z INFO  [api-gateway] POST /api/v1/orders 201 40ms req=7d0d7dfa items=6
+2026-03-14T08:01:03.884Z INFO  [api-gateway] POST /api/v1/orders 201 19ms req=1d986a01 items=5
+2026-03-14T08:01:04.080Z INFO  [api-gateway] GET /api/v1/users/212 200 33ms req=47bb8bba
+2026-03-14T08:01:04.368Z INFO  [api-gateway] GET /api/v1/users/165 200 54ms req=f0421669
+2026-03-14T08:01:04.626Z INFO  [auth] login ok user=u0162 method=sso ip=10.0.7.232
+2026-03-14T08:01:04.995Z INFO  [auth] login ok user=u0396 method=password ip=10.1.62.77
+2026-03-14T08:01:05.368Z INFO  [api-gateway] GET /api/v1/orders/148 200 38ms req=fd2d9f60
+2026-03-14T08:01:05.700Z DEBUG [worker] gc pause=18ms heap=183MB
+2026-03-14T08:01:05.836Z INFO  [auth] login ok user=u0423 method=password ip=10.2.134.205
+2026-03-14T08:01:05.856Z DEBUG [search] cache hit key=product:1196 ttl=300s
+2026-03-14T08:01:05.949Z INFO  [billing] invoice id=INV-94971 amount=27.17 currency=EUR status=paid
+2026-03-14T08:01:06.224Z INFO  [api-gateway] healthcheck ok upstream=api-gateway latency=6ms
+2026-03-14T08:01:06.360Z INFO  [api-gateway] GET /api/v1/users/485 200 6ms req=a81de2ed
+2026-03-14T08:01:06.548Z INFO  [search] query len=5 hits=189 took=48ms
+2026-03-14T08:01:06.583Z INFO  [api-gateway] healthcheck ok upstream=auth latency=7ms
+2026-03-14T08:01:06.944Z DEBUG [search] cache hit key=product:1248 ttl=900s
+2026-03-14T08:01:06.979Z INFO  [api-gateway] POST /api/v1/orders 201 436ms req=260f959e items=6
+2026-03-14T08:01:07.209Z DEBUG [search] cache hit key=product:1228 ttl=900s
+2026-03-14T08:01:07.343Z INFO  [auth] login ok user=u0270 method=password ip=10.1.229.148
+2026-03-14T08:01:07.462Z INFO  [api-gateway] GET /api/v1/search/348 200 31ms req=d8331e4a
+2026-03-14T08:01:07.854Z INFO  [worker] job id=268597 status=done duration=243ms
+2026-03-14T08:01:07.971Z INFO  [api-gateway] GET /api/v1/orders/307 200 17ms req=9f0cfb8a
+2026-03-14T08:01:08.317Z INFO  [worker] job id=719649 status=done duration=745ms
+2026-03-14T08:01:08.511Z INFO  [api-gateway] GET /api/v1/cart/117 200 38ms req=0bbfe841
+2026-03-14T08:01:08.740Z INFO  [worker] job id=368931 status=done duration=239ms
+2026-03-14T08:01:09.062Z INFO  [search] query len=25 hits=73 took=28ms
+2026-03-14T08:01:09.265Z DEBUG [search] cache miss key=product:1214
+2026-03-14T08:01:09.279Z INFO  [api-gateway] POST /api/v1/orders 201 66ms req=085cfd41 items=7
+2026-03-14T08:01:09.368Z INFO  [auth] login ok user=u0025 method=password ip=10.0.113.177
+2026-03-14T08:01:09.692Z INFO  [api-gateway] GET /api/v1/products/252 200 24ms req=502a8bee
+2026-03-14T08:01:10.011Z DEBUG [worker] db query table=sessions rows=13 took=21ms
+2026-03-14T08:01:10.369Z INFO  [auth] login ok user=u0234 method=password ip=10.2.235.85
+2026-03-14T08:01:10.726Z INFO  [api-gateway] GET /api/v1/users/483 200 40ms req=8e59bbe1
+2026-03-14T08:01:11.009Z DEBUG [search] cache hit key=product:1253 ttl=900s
+2026-03-14T08:01:11.351Z INFO  [billing] invoice id=INV-85393 amount=368.73 currency=EUR status=paid
+2026-03-14T08:01:11.463Z INFO  [api-gateway] POST /api/v1/orders 201 16ms req=43e0b87e items=8
+2026-03-14T08:01:11.839Z DEBUG [worker] gc pause=6ms heap=404MB
+2026-03-14T08:01:12.168Z INFO  [api-gateway] GET /api/v1/orders/70 200 12ms req=b5347613
+2026-03-14T08:01:12.436Z INFO  [api-gateway] POST /api/v1/orders 201 17ms req=b83824cc items=7
+2026-03-14T08:01:12.625Z DEBUG [worker] gc pause=11ms heap=332MB
+2026-03-14T08:01:13.000Z INFO  [search] query len=37 hits=234 took=20ms
+2026-03-14T08:01:13.047Z INFO  [api-gateway] GET /api/v1/products/431 200 11ms req=4f50da87
+2026-03-14T08:01:13.153Z DEBUG [worker] db query table=users rows=88 took=12ms
+2026-03-14T08:01:13.342Z DEBUG [search] cache hit key=product:1225 ttl=300s
+2026-03-14T08:01:13.734Z DEBUG [search] cache hit key=product:1264 ttl=900s
+2026-03-14T08:01:13.811Z INFO  [auth] login ok user=u0115 method=password ip=10.0.128.141
+2026-03-14T08:01:14.058Z INFO  [api-gateway] GET /api/v1/cart/497 200 33ms req=b65fd9aa
+2026-03-14T08:01:14.355Z INFO  [api-gateway] POST /api/v1/orders 201 53ms req=b5c4fc86 items=6
+2026-03-14T08:01:14.387Z DEBUG [search] cache hit key=product:1098 ttl=300s
+2026-03-14T08:01:14.634Z INFO  [worker] job id=227067 status=done duration=262ms
+2026-03-14T08:01:14.938Z INFO  [worker] job id=307427 status=done duration=248ms
+2026-03-14T08:01:15.211Z INFO  [api-gateway] GET /api/v1/products/478 200 3ms req=3c174b21
+2026-03-14T08:01:15.241Z DEBUG [search] cache hit key=product:1250 ttl=60s
+2026-03-14T08:01:15.425Z INFO  [worker] job id=876008 status=done duration=114ms
+2026-03-14T08:01:15.580Z INFO  [api-gateway] GET /api/v1/users/32 200 48ms req=ccc81c85
+2026-03-14T08:01:15.915Z INFO  [api-gateway] POST /api/v1/orders 201 42ms req=4fc56bfe items=7
+2026-03-14T08:01:16.031Z INFO  [api-gateway] GET /api/v1/orders/218 200 5ms req=378fd8e2
+2026-03-14T08:01:16.063Z DEBUG [search] cache hit key=product:1071 ttl=900s
+2026-03-14T08:01:16.356Z DEBUG [worker] db query table=products rows=28 took=14ms
+2026-03-14T08:01:16.730Z DEBUG [search] cache miss key=product:1213

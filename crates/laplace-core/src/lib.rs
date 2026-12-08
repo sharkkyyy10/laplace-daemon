@@ -22,3 +22,4 @@ pub mod surprise;
 pub mod synth;
 pub mod tables;
 pub mod templates;
+pub mod twin;

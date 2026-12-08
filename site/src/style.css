@@ -395,3 +395,39 @@ html[data-motion="on"] .ticker:focus ol {
     transform: translateY(calc(320px - var(--ticker-h, 320px)));
   }
 }
+
+.twin-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+@media (max-width: 720px) {
+  .twin-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.stream {
+  height: 320px;
+  overflow-y: auto;
+  background: #fff;
+  border: 1px solid var(--grid);
+  padding: 8px 12px;
+}
+.stream h3 {
+  font-family: var(--mono);
+  font-size: var(--step--1);
+  margin: 0 0 8px;
+  color: var(--muted);
+}
+.stream ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  line-height: 1.55;
+}
+.stream li {
+  margin: 0;
+  overflow-wrap: anywhere;
+}

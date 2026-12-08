@@ -10,7 +10,7 @@ use laplace_core::model::Config;
 use laplace_core::retain::{self, ParamMode};
 use laplace_core::surprise::{self, LineScore};
 use laplace_core::tables::COST_SHIFT;
-use laplace_core::{container, synth};
+use laplace_core::{container, synth, twin};
 use serde_json::json;
 
 const USAGE: &str = "usage:
@@ -22,11 +22,18 @@ const USAGE: &str = "usage:
                  [--min-bpb B] [--labels anomalies.txt] [--report report.json]
                                                    keep surprising lines verbatim, template the rest
   laplace restore <retained.ld> <out>              rebuild the log from a retained file
+  laplace twin <baseline.log> <canary.log> [--out report.json] [--top N] [--level 1..3]
+                                                   rank how the canary's behaviour diverges from the baseline
   laplace hash <file>...                           SHA-256 of each file, one per line
   laplace synth <corpus-dir> <labels-dir> [--site <data-dir>]
                                                    write the seeded synthetic corpora (and site samples)
   laplace bench <corpus-dir> --out <mbb.json> [--quick | --full]
                                                    --full also benchmarks enwik8 (downloaded to data/)";
+
+/// The twin moonshot is on unless the binary was built with `MOONSHOT=0`.
+fn moonshot() -> bool {
+    option_env!("MOONSHOT") != Some("0")
+}
 
 /// Minimal argument cursor: positional arguments plus `--flag [value]` options.
 struct Args {
@@ -131,6 +138,9 @@ fn site_samples(corpus: &Path, dir: &Path) -> Result<()> {
     for (key, file, text) in samples {
         write(&dir.join("samples").join(file), text.as_bytes())?;
         if key == "logs" {
+            let (base, canary) = synth::twin_pair(5, 400, synth::Change::NewError);
+            write(&dir.join("samples/twin-baseline.txt"), base.as_bytes())?;
+            write(&dir.join("samples/twin-canary.txt"), canary.as_bytes())?;
             let labels: String = logs.anomalies.iter().map(|n| format!("{n}\n")).collect();
             write(&dir.join("samples/logs.anomalies.txt"), labels.as_bytes())?;
         }
@@ -557,6 +567,105 @@ fn retention_section(dir: &Path, inputs: &[bench::Input]) -> Result<serde_json::
     Ok(serde_json::Value::Array(out))
 }
 
+fn signed_bits(q16: i64) -> f64 {
+    q16 as f64 / f64::from(1u32 << COST_SHIFT)
+}
+
+/// The twin report as JSON.
+fn twin_json(canary: &[u8], r: &twin::Report, top: usize) -> serde_json::Value {
+    json!({
+        "baseline_bits_per_byte": round3(bits(r.baseline_q16)),
+        "canary_bits_per_byte": round3(bits(r.canary_q16)),
+        "divergence_bits_per_byte": round4(signed_bits(r.divergence_q16)),
+        "ranked": r.ranked.iter().take(top).enumerate().map(|(i, g)| {
+            let l = &r.lines[g.example];
+            json!({
+                "rank": i + 1,
+                "template": String::from_utf8_lossy(&g.template),
+                "canary_lines": g.canary_count,
+                "baseline_lines": g.baseline_count,
+                "excess_bits": round3(signed_bits(g.excess_q16)),
+                "frequency_bits": round3(signed_bits(g.frequency_q16)),
+                "score_bits": round3(signed_bits(g.score_q16)),
+                "example": line_json(canary, l),
+            })
+        }).collect::<Vec<_>>(),
+    })
+}
+
+fn cmd_twin(mut a: Args) -> Result<()> {
+    let out = a.value("--out")?.map(PathBuf::from);
+    let top: usize = a
+        .value("--top")?
+        .map(|v| v.parse())
+        .transpose()?
+        .unwrap_or(10);
+    let level = parse_level(&mut a)?;
+    let base_path = PathBuf::from(a.positional("baseline log")?);
+    let canary_path = PathBuf::from(a.positional("canary log")?);
+    a.finish()?;
+    let base = read(&base_path)?;
+    let canary = read(&canary_path)?;
+    let r = twin::twin(&base, &canary, Config::new(level));
+    let doc = twin_json(&canary, &r, top);
+    eprintln!(
+        "divergence {:+.4} bits per byte (baseline {:.3}, canary {:.3})",
+        signed_bits(r.divergence_q16),
+        bits(r.baseline_q16),
+        bits(r.canary_q16)
+    );
+    for g in doc["ranked"].as_array().into_iter().flatten().take(10) {
+        eprintln!(
+            "  {:>3}  {:>10} bits  x{:<5} {}",
+            g["rank"],
+            g["score_bits"],
+            g["canary_lines"],
+            g["template"].as_str().unwrap_or("")
+        );
+    }
+    let text = format!("{}\n", serde_json::to_string_pretty(&doc)?);
+    match out {
+        Some(p) => write(&p, text.as_bytes())?,
+        None => print!("{text}"),
+    }
+    Ok(())
+}
+
+/// Twin divergence on seeded baseline/canary pairs, one per injected change.
+fn twin_section() -> serde_json::Value {
+    use synth::Change;
+    let rows: Vec<serde_json::Value> = [
+        Change::None,
+        Change::NewError,
+        Change::FrequencyShift,
+        Change::ParameterShift,
+    ]
+    .into_iter()
+    .map(|change| {
+        let (base, canary) = synth::twin_pair(11, 3000, change);
+        let r = twin::twin(base.as_bytes(), canary.as_bytes(), Config::default());
+        let marker = synth::change_marker(change);
+        let rank = if marker.is_empty() {
+            None
+        } else {
+            r.ranked
+                .iter()
+                .position(|g| String::from_utf8_lossy(&g.template).contains(marker))
+                .map(|k| k + 1)
+        };
+        let self_r = twin::twin(base.as_bytes(), base.as_bytes(), Config::default());
+        json!({
+            "change": format!("{change:?}"),
+            "marker": marker,
+            "rank_of_change": rank,
+            "divergence_bits_per_byte": round4(signed_bits(r.divergence_q16)),
+            "identical_logs_divergence": round4(signed_bits(self_r.divergence_q16)),
+        })
+    })
+    .collect();
+    json!({ "pairs": rows, "lines_per_log": 3000, "seed": 11 })
+}
+
 fn cmd_bench(mut a: Args) -> Result<()> {
     let dir = PathBuf::from(a.positional("corpus dir")?);
     let out = PathBuf::from(
@@ -597,6 +706,14 @@ fn cmd_bench(mut a: Args) -> Result<()> {
             extra: vec![
                 ("anomaly_detection", anomaly_section(&dir, &inputs)?),
                 ("retention", retention_section(&dir, &inputs)?),
+                (
+                    "twin",
+                    if moonshot() {
+                        twin_section()
+                    } else {
+                        serde_json::Value::Null
+                    },
+                ),
                 ("external", bench::run_external(&external)?),
             ],
         },
@@ -621,6 +738,7 @@ fn main() -> Result<()> {
         "d" => cmd_d(args),
         "surprise" => cmd_surprise(args),
         "hash" => cmd_hash(args),
+        "twin" if moonshot() => cmd_twin(args),
         "retain" => cmd_retain(args),
         "restore" => cmd_restore(args),
         "synth" => cmd_synth(args),

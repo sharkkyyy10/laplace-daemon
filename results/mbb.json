@@ -336,6 +336,40 @@
       ]
     }
   ],
+  "twin": {
+    "pairs": [
+      {
+        "change": "None",
+        "marker": "",
+        "rank_of_change": null,
+        "divergence_bits_per_byte": 0.1369,
+        "identical_logs_divergence": 0.0
+      },
+      {
+        "change": "NewError",
+        "marker": "replica lag exceeded",
+        "rank_of_change": 2,
+        "divergence_bits_per_byte": 0.2002,
+        "identical_logs_divergence": 0.0
+      },
+      {
+        "change": "FrequencyShift",
+        "marker": "slow request",
+        "rank_of_change": 6,
+        "divergence_bits_per_byte": 0.0938,
+        "identical_logs_divergence": 0.0
+      },
+      {
+        "change": "ParameterShift",
+        "marker": "db query",
+        "rank_of_change": 9,
+        "divergence_bits_per_byte": 0.1538,
+        "identical_logs_divergence": 0.0
+      }
+    ],
+    "lines_per_log": 3000,
+    "seed": 11
+  },
   "external": [
     {
       "file": "enwik8",
@@ -344,22 +378,22 @@
         "ours": {
           "bytes": 24523366,
           "bits_per_byte": 1.9619,
-          "seconds": 128.206
+          "seconds": 120.272
         },
         "baseline:gzip-9": {
           "bytes": 36460113,
           "bits_per_byte": 2.9168,
-          "seconds": 4.615
+          "seconds": 4.376
         },
         "baseline:xz-9": {
           "bytes": 24865244,
           "bits_per_byte": 1.9892,
-          "seconds": 78.31
+          "seconds": 84.031
         },
         "baseline:zstd-19": {
           "bytes": 26936936,
           "bits_per_byte": 2.155,
-          "seconds": 51.51
+          "seconds": 49.702
         }
       }
     }

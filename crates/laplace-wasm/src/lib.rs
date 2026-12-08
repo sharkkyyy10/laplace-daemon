@@ -3,7 +3,7 @@
 use laplace_core::container;
 use laplace_core::model::Config;
 use laplace_core::surprise;
-use laplace_core::{retain, templates};
+use laplace_core::{retain, templates, twin};
 use wasm_bindgen::prelude::{JsError, wasm_bindgen};
 
 /// Largest input the site accepts, in bytes.
@@ -99,4 +99,26 @@ pub fn retain_demo(data: &[u8], budget_bp: u32, level: u8) -> Result<RetainDemo,
         plain_bytes: container::compress(data, config).len(),
         templates: stats.templates,
     })
+}
+
+/// Twin divergence for the site's demo: per canary line, the excess cost over the baseline's
+/// self-score, in units of 2^-16 bit, followed by the overall divergence (same units).
+#[wasm_bindgen]
+pub fn twin_demo(baseline: &[u8], canary: &[u8], level: u8) -> Result<Vec<i32>, JsError> {
+    check(baseline)?;
+    check(canary)?;
+    let r = twin::twin(baseline, canary, Config::new(level));
+    let mut out: Vec<i32> = r
+        .lines
+        .iter()
+        .map(|l| {
+            let excess = l.cost as i64 - (r.baseline_q16 * l.len as u64) as i64;
+            excess.clamp(i64::from(i32::MIN), i64::from(i32::MAX)) as i32
+        })
+        .collect();
+    out.push(
+        r.divergence_q16
+            .clamp(i64::from(i32::MIN), i64::from(i32::MAX)) as i32,
+    );
+    Ok(out)
 }
