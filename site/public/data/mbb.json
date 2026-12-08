@@ -1,0 +1,177 @@
+{
+  "mbb_version": 1,
+  "protocol": "laplace-daemon",
+  "protocol_version": "0.1.0",
+  "task": "lossless-bundled-corpus",
+  "quality_metric": "lossless_roundtrip_rate",
+  "budget_unit": "bits_per_byte",
+  "runs": [
+    {
+      "method": "ours",
+      "points": [
+        {
+          "budget": 1.5279,
+          "quality": 1.0,
+          "ci_low": 1.0,
+          "ci_high": 1.0,
+          "n": 5
+        }
+      ]
+    },
+    {
+      "method": "baseline:gzip-9",
+      "points": [
+        {
+          "budget": 2.3931,
+          "quality": 1.0,
+          "ci_low": 1.0,
+          "ci_high": 1.0,
+          "n": 5
+        }
+      ]
+    },
+    {
+      "method": "baseline:xz-9",
+      "points": [
+        {
+          "budget": 1.9398,
+          "quality": 1.0,
+          "ci_low": 1.0,
+          "ci_high": 1.0,
+          "n": 5
+        }
+      ]
+    },
+    {
+      "method": "baseline:zstd-19",
+      "points": [
+        {
+          "budget": 1.9868,
+          "quality": 1.0,
+          "ci_low": 1.0,
+          "ci_high": 1.0,
+          "n": 5
+        }
+      ]
+    }
+  ],
+  "environment": {
+    "rust_edition": "2024",
+    "platform": "linux-x86_64",
+    "seed": 1234
+  },
+  "generated_by": "cargo run --release -p laplace-cli -- bench bench/corpus --full --out results/mbb.json",
+  "notes": "Each point aggregates every corpus file: budget = 8 * total compressed bytes / total input bytes. Quality is the fraction of files that decompress byte-for-byte; bootstrap 95% CIs over 1,000 seeded resamples of files.",
+  "corpus": [
+    {
+      "file": "book-frankenstein.txt",
+      "bytes": 421540,
+      "results": {
+        "ours": {
+          "bytes": 110775,
+          "bits_per_byte": 2.1023
+        },
+        "baseline:gzip-9": {
+          "bytes": 160108,
+          "bits_per_byte": 3.0385
+        },
+        "baseline:xz-9": {
+          "bytes": 135928,
+          "bits_per_byte": 2.5796
+        },
+        "baseline:zstd-19": {
+          "bytes": 137565,
+          "bits_per_byte": 2.6107
+        }
+      }
+    },
+    {
+      "file": "book-pride-and-prejudice.txt",
+      "bytes": 737949,
+      "results": {
+        "ours": {
+          "bytes": 173655,
+          "bits_per_byte": 1.8826
+        },
+        "baseline:gzip-9": {
+          "bytes": 264709,
+          "bits_per_byte": 2.8697
+        },
+        "baseline:xz-9": {
+          "bytes": 215940,
+          "bits_per_byte": 2.341
+        },
+        "baseline:zstd-19": {
+          "bytes": 218622,
+          "bits_per_byte": 2.37
+        }
+      }
+    },
+    {
+      "file": "book-sherlock-holmes.txt",
+      "bytes": 575803,
+      "results": {
+        "ours": {
+          "bytes": 148077,
+          "bits_per_byte": 2.0573
+        },
+        "baseline:gzip-9": {
+          "bytes": 217862,
+          "bits_per_byte": 3.0269
+        },
+        "baseline:xz-9": {
+          "bytes": 181236,
+          "bits_per_byte": 2.518
+        },
+        "baseline:zstd-19": {
+          "bytes": 183617,
+          "bits_per_byte": 2.5511
+        }
+      }
+    },
+    {
+      "file": "synthetic-app.log",
+      "bytes": 589859,
+      "results": {
+        "ours": {
+          "bytes": 49882,
+          "bits_per_byte": 0.6765
+        },
+        "baseline:gzip-9": {
+          "bytes": 92996,
+          "bits_per_byte": 1.2613
+        },
+        "baseline:xz-9": {
+          "bytes": 73804,
+          "bits_per_byte": 1.001
+        },
+        "baseline:zstd-19": {
+          "bytes": 77067,
+          "bits_per_byte": 1.0452
+        }
+      }
+    },
+    {
+      "file": "weather-stations.csv",
+      "bytes": 308102,
+      "results": {
+        "ours": {
+          "bytes": 20514,
+          "bits_per_byte": 0.5327
+        },
+        "baseline:gzip-9": {
+          "bytes": 52026,
+          "bits_per_byte": 1.3509
+        },
+        "baseline:xz-9": {
+          "bytes": 31596,
+          "bits_per_byte": 0.8204
+        },
+        "baseline:zstd-19": {
+          "bytes": 37108,
+          "bits_per_byte": 0.9635
+        }
+      }
+    }
+  ]
+}
